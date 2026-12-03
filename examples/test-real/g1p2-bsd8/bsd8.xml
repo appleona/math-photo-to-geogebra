@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<geogebra format="5.0" version="6.0.820.0" app="classic">
+<euclidianView>
+    <viewNumber viewNo="1"/>
+    <coordSystem xZero="90" yZero="300" scale="60" yscale="60"/>
+    <evSettings axes="false" grid="false"/>
+    <bgColor r="255" g="255" b="255"/>
+</euclidianView>
+<construction title="北师大附中8：双动点 BP+PQ 最值" author="math-photo-to-geogebra" date="">
+
+    <!-- △ABC：BA=BC=2√3，∠ABC=120°（取答案态 AC=6；基形，全部 fixed）
+         按原图方位：AC 为底边水平，A 左 C 右，B 在上方中点
+         A=(0,0)，C=(6,0)，B=(3,√3) -->
+    <element type="point" label="A">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="0" y="0" z="1"/>
+    </element>
+    <element type="point" label="B">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="3" y="1.7320508" z="1"/>
+    </element>
+    <element type="point" label="C">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="6" y="0" z="1"/>
+    </element>
+
+    <!-- 三角形三边 -->
+    <command name="Segment"><input a0="A" a1="B"/><output a0="sideAB"/></command>
+    <element type="segment" label="sideAB">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="B" a1="C"/><output a0="sideBC"/></command>
+    <element type="segment" label="sideBC">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="A" a1="C"/><output a0="sideAC"/></command>
+    <element type="segment" label="sideAC">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+
+    <!-- B'：B 关于直线 AC 的对称点（辅助点，绿色）；BB' 绿色长虚线 -->
+    <command name="Line"><input a0="A" a1="C"/><output a0="lineAC"/></command>
+    <element type="line" label="lineAC">
+        <show object="false" label="false"/>
+    </element>
+    <command name="Mirror"><input a0="B" a1="lineAC"/><output a0="B'"/></command>
+    <element type="point" label="B'">
+        <show object="true" label="true"/>
+        <objColor r="0" g="150" b="0" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+    <command name="Segment"><input a0="B" a1="B'"/><output a0="auxBBp"/></command>
+    <element type="segment" label="auxBBp">
+        <show object="true" label="false"/>
+        <objColor r="0" g="128" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="1"/>
+    </element>
+
+    <!-- 最优位置提示：过 B' 作 BC 的垂线，交 BC 于 Q₀、交 AC 于 P₀（绿色小点） -->
+    <command name="PerpendicularLine"><input a0="B'" a1="sideBC"/><output a0="perpB"/></command>
+    <element type="line" label="perpB">
+        <show object="true" label="false"/>
+        <objColor r="0" g="128" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="1"/>
+    </element>
+    <command name="Intersect"><input a0="perpB" a1="sideBC"/><output a0="Q0"/></command>
+    <element type="point" label="Q0">
+        <show object="true" label="true"/>
+        <objColor r="0" g="150" b="0" alpha="0"/>
+        <pointSize val="3"/>
+    </element>
+    <command name="Intersect"><input a0="perpB" a1="sideAC"/><output a0="P0"/></command>
+    <element type="point" label="P0">
+        <show object="true" label="true"/>
+        <objColor r="0" g="150" b="0" alpha="0"/>
+        <pointSize val="3"/>
+    </element>
+
+    <!-- 动点 P：约束在 AC 上（蓝色，可拖动），初始在最优点 P₀=(4,0) -->
+    <command name="Point">
+        <input a0="sideAC"/>
+        <output a0="P"/>
+    </command>
+    <element type="point" label="P">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="255" alpha="0"/>
+        <pointSize val="5"/>
+        <coords x="4" y="0" z="1"/>
+    </element>
+
+    <!-- 动点 Q：约束在 BC 上（蓝色，可拖动），初始在最优点 Q₀=(4.5,√3/2) -->
+    <command name="Point">
+        <input a0="sideBC"/>
+        <output a0="Q"/>
+    </command>
+    <element type="point" label="Q">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="255" alpha="0"/>
+        <pointSize val="5"/>
+        <coords x="4.5" y="0.8660254" z="1"/>
+    </element>
+
+    <!-- BP、PQ 红色实线 -->
+    <command name="Segment"><input a0="B" a1="P"/><output a0="segBP"/></command>
+    <element type="segment" label="segBP">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="P" a1="Q"/><output a0="segPQ"/></command>
+    <element type="segment" label="segPQ">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+
+    <!-- BP+PQ 数值与动态文本 -->
+    <element type="numeric" label="sumBPQ">
+        <show object="false" label="false"/>
+    </element>
+    <expression label="sumBPQ" exp="segBP + segPQ"/>
+    <command name="Text">
+        <input a0="&quot;BP + PQ = &quot; + sumBPQ"/>
+        <input a1="(-0.9, 2.9)"/>
+        <output a0="textSum"/>
+    </command>
+    <element type="text" label="textSum">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <fontSize val="14"/>
+    </element>
+    <command name="Text">
+        <input a0="&quot;拖动蓝色点 P、Q，观察 BP+PQ 何时最小&quot;"/>
+        <input a1="(-0.9, 2.5)"/>
+        <output a0="textHint"/>
+    </command>
+    <element type="text" label="textHint">
+        <show object="true" label="false"/>
+        <objColor r="100" g="100" b="100" alpha="0"/>
+        <fontSize val="12"/>
+    </element>
+
+</construction>
+</geogebra>

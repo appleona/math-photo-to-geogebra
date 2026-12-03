@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<geogebra format="5.0" version="5.0">
+<construction>
+<element type="point" label="A"><show object="true" label="true"/><coords x="0" y="0" z="1"/></element>
+<element type="point" label="B"><show object="true" label="true"/><coords x="6" y="0" z="1"/></element>
+<element type="point" label="C"><show object="true" label="true"/><coords x="0" y="4" z="1"/></element>
+<command name="Segment"><input a0="A" a1="B"/><output a0="a"/></command>
+<command name="Segment"><input a0="B" a1="C"/><output a0="b"/></command>
+<command name="Segment"><input a0="A" a1="C"/><output a0="c"/></command>
+</construction>
+</geogebra>

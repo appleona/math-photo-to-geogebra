@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<geogebra format="5.0" version="6.0.820.0" app="classic">
+<euclidianView>
+    <viewNumber viewNo="1"/>
+    <coordSystem xZero="80" yZero="480" scale="60" yscale="60"/>
+    <evSettings axes="false" grid="false"/>
+    <bgColor r="255" g="255" b="255"/>
+</euclidianView>
+<construction title="丰台26：等腰直角三角形中的对称构造" author="math-photo-to-geogebra" date="">
+
+    <!-- 等腰直角 △ABC：∠ACB=90°，AC=BC=4（基形，全部 fixed）
+         按原图方位：AB 为底边水平，A 左 B 右，C 在上方 -->
+    <element type="point" label="A">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="0" y="0" z="1"/>
+    </element>
+    <element type="point" label="B">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="5.6568542" y="0" z="1"/>
+    </element>
+    <element type="point" label="C">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="2.8284271" y="2.8284271" z="1"/>
+    </element>
+
+    <!-- 三角形三边 -->
+    <command name="Segment"><input a0="A" a1="C"/><output a0="sideAC"/></command>
+    <element type="segment" label="sideAC">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="C" a1="B"/><output a0="sideCB"/></command>
+    <element type="segment" label="sideCB">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="A" a1="B"/><output a0="sideAB"/></command>
+    <element type="segment" label="sideAB">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+
+    <!-- D 的约束路径：AC 延长线（C 点外侧）的隐藏线段，端点隐藏固定。
+         注意：路径终点取 |CD|=3.5，保证垂足 E 始终落在线段 BD 上
+         （|CD|≥4 时 E 移出 BD，AE=BE+CG 的构型改变） -->
+    <element type="point" label="Pfar">
+        <show object="false" label="false"/>
+        <fixed val="true"/>
+        <coords x="5.3033009" y="5.3033009" z="1"/>
+    </element>
+    <command name="Segment"><input a0="C" a1="Pfar"/><output a0="pathD"/></command>
+    <element type="segment" label="pathD">
+        <show object="false" label="false"/>
+    </element>
+
+    <!-- 动点 D：约束在 AC 延长线上（蓝色，可拖动），初始 |CD|=2 -->
+    <command name="Point">
+        <input a0="pathD"/>
+        <output a0="D"/>
+    </command>
+    <element type="point" label="D">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="255" alpha="0"/>
+        <pointSize val="5"/>
+        <coords x="4.2426407" y="4.2426407" z="1"/>
+    </element>
+
+    <!-- BD 实线；E：过 A 作 AE⊥BD 的垂足（直线∩直线恰 1 交点） -->
+    <command name="Segment"><input a0="B" a1="D"/><output a0="segBD"/></command>
+    <element type="segment" label="segBD">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Line"><input a0="B" a1="D"/><output a0="lineBD"/></command>
+    <element type="line" label="lineBD">
+        <show object="false" label="false"/>
+    </element>
+    <command name="PerpendicularLine"><input a0="A" a1="lineBD"/><output a0="perpA"/></command>
+    <element type="line" label="perpA">
+        <show object="false" label="false"/>
+    </element>
+    <command name="Intersect"><input a0="lineBD" a1="perpA"/><output a0="E"/></command>
+    <element type="point" label="E">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+    <command name="Segment"><input a0="A" a1="E"/><output a0="segAE"/></command>
+    <element type="segment" label="segAE">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="C" a1="E"/><output a0="segCE"/></command>
+    <element type="segment" label="segCE">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+
+    <!-- G：C 关于直线 BD 的对称点（绿色）；连 CG、EG -->
+    <command name="Mirror"><input a0="C" a1="lineBD"/><output a0="G"/></command>
+    <element type="point" label="G">
+        <show object="true" label="true"/>
+        <objColor r="0" g="150" b="0" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+    <command name="Segment"><input a0="C" a1="G"/><output a0="segCG"/></command>
+    <element type="segment" label="segCG">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="E" a1="G"/><output a0="segEG"/></command>
+    <element type="segment" label="segEG">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+
+    <!-- 辅助线：过 C 作 CF⊥CE 交 AE 于 F（绿色长虚线，证明关键） -->
+    <command name="PerpendicularLine"><input a0="C" a1="segCE"/><output a0="perpCF"/></command>
+    <element type="line" label="perpCF">
+        <show object="false" label="false"/>
+    </element>
+    <command name="Intersect"><input a0="perpCF" a1="segAE"/><output a0="F"/></command>
+    <element type="point" label="F">
+        <show object="true" label="true"/>
+        <objColor r="0" g="150" b="0" alpha="0"/>
+        <pointSize val="3"/>
+    </element>
+    <command name="Segment"><input a0="C" a1="F"/><output a0="auxCF"/></command>
+    <element type="segment" label="auxCF">
+        <show object="true" label="false"/>
+        <objColor r="0" g="128" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="1"/>
+    </element>
+
+    <!-- AE 与 BE+CG 的动态验证文本 -->
+    <element type="numeric" label="lenAE"><show object="false" label="false"/></element>
+    <expression label="lenAE" exp="Distance(A, E)"/>
+    <element type="numeric" label="lenBE"><show object="false" label="false"/></element>
+    <expression label="lenBE" exp="Distance(B, E)"/>
+    <element type="numeric" label="lenCG"><show object="false" label="false"/></element>
+    <expression label="lenCG" exp="Distance(C, G)"/>
+    <element type="numeric" label="sumBC"><show object="false" label="false"/></element>
+    <expression label="sumBC" exp="lenBE + lenCG"/>
+    <command name="Text">
+        <input a0="&quot;AE = &quot; + lenAE + &quot;　 BE + CG = &quot; + sumBC"/>
+        <input a1="(-0.5, 6.7)"/>
+        <output a0="textRel"/>
+    </command>
+    <element type="text" label="textRel">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <fontSize val="14"/>
+    </element>
+    <command name="Text">
+        <input a0="&quot;拖动蓝色点 D（AC 延长线上），观察 AE 与 BE+CG 的关系&quot;"/>
+        <input a1="(-0.5, 6.25)"/>
+        <output a0="textHint"/>
+    </command>
+    <element type="text" label="textHint">
+        <show object="true" label="false"/>
+        <objColor r="100" g="100" b="100" alpha="0"/>
+        <fontSize val="12"/>
+    </element>
+
+</construction>
+</geogebra>

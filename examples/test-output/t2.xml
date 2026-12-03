@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<geogebra format="5.0" version="5.0">
+<construction>
+<element type="numeric" label="m"><value val="1"/><slider min="-3" max="3" step="0.1" width="100"/><show object="true" label="true"/></element>
+<element type="function" label="f"><expression exp="m*x"/><show object="true" label="true"/></element>
+</construction>
+</geogebra>

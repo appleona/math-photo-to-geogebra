@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<geogebra format="5.0" version="6.0.820.0" app="classic">
+<euclidianView>
+    <viewNumber viewNo="1"/>
+    <coordSystem xZero="330" yZero="560" scale="55" yscale="55"/>
+    <evSettings axes="false" grid="false"/>
+    <bgColor r="255" g="255" b="255"/>
+</euclidianView>
+<construction title="丰台15：垂直平分线上的动点与周长最值" author="math-photo-to-geogebra" date="">
+
+    <!-- 等腰三角形 ABC：AB=AC，BC=6，面积 27 → 高 AD=9（基形，全部 fixed） -->
+    <element type="point" label="A">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="0" y="9" z="1"/>
+    </element>
+    <element type="point" label="B">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="-3" y="0" z="1"/>
+    </element>
+    <element type="point" label="C">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="3" y="0" z="1"/>
+    </element>
+
+    <!-- 三角形三边 -->
+    <command name="Segment"><input a0="A" a1="B"/><output a0="sideAB"/></command>
+    <element type="segment" label="sideAB">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="B" a1="C"/><output a0="sideBC"/></command>
+    <element type="segment" label="sideBC">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="A" a1="C"/><output a0="sideAC"/></command>
+    <element type="segment" label="sideAC">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+
+    <!-- D：BC 中点（三线合一 → AD⊥BC） -->
+    <command name="Midpoint"><input a0="B" a1="C"/><output a0="D"/></command>
+    <element type="point" label="D">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+
+    <!-- 辅助线 AD（绿色长虚线） -->
+    <command name="Segment"><input a0="A" a1="D"/><output a0="auxAD"/></command>
+    <element type="segment" label="auxAD">
+        <show object="true" label="false"/>
+        <objColor r="0" g="128" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="1"/>
+    </element>
+
+    <!-- E、F：AB 的垂直平分线与 AB、AC 的交点 -->
+    <command name="Midpoint"><input a0="A" a1="B"/><output a0="E"/></command>
+    <element type="point" label="E">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+    <command name="PerpendicularBisector"><input a0="A" a1="B"/><output a0="bisEF"/></command>
+    <element type="line" label="bisEF">
+        <show object="true" label="false"/>
+        <objColor r="150" g="150" b="150" alpha="0"/>
+        <lineStyle thickness="1" type="0"/>
+    </element>
+    <!-- 直线∩线段至多 1 个交点，单输出安全 -->
+    <command name="Intersect"><input a0="bisEF" a1="sideAC"/><output a0="F"/></command>
+    <element type="point" label="F">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+
+    <!-- G 的约束路径：题目是"直线 EF 上的动点"，直线无界 →
+         用视野内的长隐藏线段代替（有界路径规则），端点隐藏固定 -->
+    <element type="point" label="P1">
+        <show object="false" label="false"/>
+        <fixed val="true"/>
+        <coords x="-2.63842" y="4.87947" z="1"/>
+    </element>
+    <element type="point" label="P2">
+        <show object="false" label="false"/>
+        <fixed val="true"/>
+        <coords x="2.29473" y="3.23509" z="1"/>
+    </element>
+    <command name="Segment"><input a0="P1" a1="P2"/><output a0="pathG"/></command>
+    <element type="segment" label="pathG">
+        <show object="false" label="false"/>
+    </element>
+
+    <!-- 动点 G：约束在 pathG 上（蓝色，可拖动，与直线 EF 共线） -->
+    <command name="Point">
+        <input a0="pathG"/>
+        <output a0="G"/>
+    </command>
+    <element type="point" label="G">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="255" alpha="0"/>
+        <pointSize val="5"/>
+        <coords x="-1.21540" y="4.40513" z="1"/>
+    </element>
+
+    <!-- O：AD 与 EF 的交点（周长最小时 G 的位置，绿色提示点） -->
+    <command name="Intersect"><input a0="auxAD" a1="bisEF"/><output a0="O"/></command>
+    <element type="point" label="O">
+        <show object="true" label="true"/>
+        <objColor r="0" g="150" b="0" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+
+    <!-- 周长三边：BG、GD 红色实线；GA 绿色虚线（GA=GB 的转化提示） -->
+    <command name="Segment"><input a0="B" a1="G"/><output a0="segBG"/></command>
+    <element type="segment" label="segBG">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="G" a1="D"/><output a0="segGD"/></command>
+    <element type="segment" label="segGD">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="G" a1="A"/><output a0="segGA"/></command>
+    <element type="segment" label="segGA">
+        <show object="true" label="false"/>
+        <objColor r="0" g="128" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="1"/>
+    </element>
+
+    <!-- 周长数值与动态文本（BD=3 固定） -->
+    <element type="numeric" label="peri">
+        <show object="false" label="false"/>
+    </element>
+    <expression label="peri" exp="segBG + segGD + 3"/>
+    <command name="Text">
+        <input a0="&quot;△BDG 周长 = BD + BG + GD = &quot; + peri"/>
+        <input a1="(-3.1, 10.2)"/>
+        <output a0="textPeri"/>
+    </command>
+    <element type="text" label="textPeri">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <fontSize val="14"/>
+    </element>
+    <command name="Text">
+        <input a0="&quot;拖动蓝色点 G（直线 EF 上），观察周长何时最小&quot;"/>
+        <input a1="(-3.1, 9.6)"/>
+        <output a0="textHint"/>
+    </command>
+    <element type="text" label="textHint">
+        <show object="true" label="false"/>
+        <objColor r="100" g="100" b="100" alpha="0"/>
+        <fontSize val="12"/>
+    </element>
+
+</construction>
+</geogebra>

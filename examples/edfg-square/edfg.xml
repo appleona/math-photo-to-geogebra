@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<geogebra format="5.0" version="6.0.820.0" app="classic">
+<euclidianView>
+    <viewNumber viewNo="1"/>
+    <coordSystem xZero="80" yZero="330" scale="60" yscale="60"/>
+    <evSettings axes="false" grid="false"/>
+    <bgColor r="255" g="255" b="255"/>
+</euclidianView>
+<construction title="等腰直角三角形中的动正方形" author="math-photo-to-geogebra" date="">
+
+    <!-- 三个顶点（等腰直角三角形，∠ACB=90°，AC=BC=4，AB=4√2）
+         基形由题目给定 → 必须 fixed，不可拖动 -->
+    <element type="point" label="A">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="0" y="0" z="1"/>
+    </element>
+    <element type="point" label="B">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="5.6568542495" y="0" z="1"/>
+    </element>
+    <element type="point" label="C">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+        <fixed val="true"/>
+        <coords x="2.8284271247" y="2.8284271247" z="1"/>
+    </element>
+
+    <!-- 三角形三边 -->
+    <command name="Segment"><input a0="A" a1="B"/><output a0="sideAB"/></command>
+    <element type="segment" label="sideAB">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="B" a1="C"/><output a0="sideBC"/></command>
+    <element type="segment" label="sideBC">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+    <command name="Segment"><input a0="A" a1="C"/><output a0="sideAC"/></command>
+    <element type="segment" label="sideAC">
+        <show object="true" label="false"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="0"/>
+    </element>
+
+    <!-- AB 中点 D -->
+    <command name="Midpoint"><input a0="A" a1="B"/><output a0="D"/></command>
+    <element type="point" label="D">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+
+    <!-- 辅助线 CD（绿色虚线，证明关键） -->
+    <command name="Segment"><input a0="C" a1="D"/><output a0="auxCD"/></command>
+    <element type="segment" label="auxCD">
+        <show object="true" label="false"/>
+        <objColor r="0" g="128" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="1"/>
+    </element>
+
+    <!-- 动点 E：约束在 AC 上（蓝色，可拖动）
+         注意：必须用单输入 Point(路径) 才可拖动；
+         Point(路径, 数值参数) 会把点钉死在参数位置！ -->
+    <command name="Point">
+        <input a0="sideAC"/>
+        <output a0="E"/>
+    </command>
+    <element type="point" label="E">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="255" alpha="0"/>
+        <pointSize val="5"/>
+        <coords x="0.9899494936" y="0.9899494936" z="1"/>
+    </element>
+
+    <!-- F：BC 上满足 CF = AE（以 C 为中心、AE/4 为比例对 B 位似，唯一确定） -->
+    <command name="Distance"><input a0="A" a1="E"/><output a0="distAE"/></command>
+    <element type="numeric" label="distAE">
+        <show object="false" label="false"/>
+    </element>
+    <element type="numeric" label="ratioF">
+        <show object="false" label="false"/>
+    </element>
+    <expression label="ratioF" exp="distAE/4"/>
+    <command name="Dilate"><input a0="B" a1="ratioF" a2="C"/><output a0="F"/></command>
+    <element type="point" label="F">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+
+    <!-- 对角线 EF（绿色虚线）及其中点 O -->
+    <command name="Segment"><input a0="E" a1="F"/><output a0="diagEF"/></command>
+    <element type="segment" label="diagEF">
+        <show object="true" label="false"/>
+        <objColor r="0" g="128" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="1"/>
+    </element>
+    <command name="Midpoint"><input a0="E" a1="F"/><output a0="O"/></command>
+    <element type="point" label="O">
+        <show object="true" label="true"/>
+        <objColor r="255" g="0" b="255" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+
+    <!-- G：D 关于 O 的中心对称点（GO=OD） -->
+    <command name="Mirror"><input a0="D" a1="O"/><output a0="G"/></command>
+    <element type="point" label="G">
+        <show object="true" label="true"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <pointSize val="4"/>
+    </element>
+
+    <!-- 对角线 DG（绿色虚线） -->
+    <command name="Segment"><input a0="D" a1="G"/><output a0="diagDG"/></command>
+    <element type="segment" label="diagDG">
+        <show object="true" label="false"/>
+        <objColor r="0" g="128" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="1"/>
+    </element>
+
+    <!-- 正方形 EDFG 四边（红色加粗） -->
+    <command name="Segment"><input a0="E" a1="D"/><output a0="sideED"/></command>
+    <element type="segment" label="sideED">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="3" type="0"/>
+    </element>
+    <command name="Segment"><input a0="D" a1="F"/><output a0="sideDF"/></command>
+    <element type="segment" label="sideDF">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="3" type="0"/>
+    </element>
+    <command name="Segment"><input a0="F" a1="G"/><output a0="sideFG"/></command>
+    <element type="segment" label="sideFG">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="3" type="0"/>
+    </element>
+    <command name="Segment"><input a0="G" a1="E"/><output a0="sideGE"/></command>
+    <element type="segment" label="sideGE">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="3" type="0"/>
+    </element>
+
+    <!-- 面积数值 S = DE² 与动态文本 -->
+    <element type="numeric" label="S">
+        <show object="false" label="false"/>
+    </element>
+    <expression label="S" exp="sideED^2"/>
+    <command name="Text">
+        <input a0="&quot;正方形面积 S = &quot; + S"/>
+        <input a1="(0.1, 3.55)"/>
+        <output a0="textS"/>
+    </command>
+    <element type="text" label="textS">
+        <show object="true" label="false"/>
+        <objColor r="255" g="0" b="0" alpha="0"/>
+        <fontSize val="14"/>
+    </element>
+    <command name="Text">
+        <input a0="&quot;拖动蓝色点 E，观察正方形面积变化&quot;"/>
+        <input a1="(0.1, 3.15)"/>
+        <output a0="textHint"/>
+    </command>
+    <element type="text" label="textHint">
+        <show object="true" label="false"/>
+        <objColor r="100" g="100" b="100" alpha="0"/>
+        <fontSize val="12"/>
+    </element>
+
+</construction>
+</geogebra>

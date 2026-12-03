@@ -53,14 +53,15 @@ Pack to .ggb (use scripts/pack_ggb.py)
     ↓
 Verify (use references/quality-check.md)
     ↓
-Ask User: Interactive HTML page or plain .ggb file?
-    ↓ (if interactive HTML)
+Dual deliverables by default: .ggb file AND interactive HTML page
+(only skip HTML when the user explicitly wants just the .ggb)
+    ↓
 Write meta.json (answer + socratic questions + difficulty stars,
     use references/socratic-questions-guide.md)
     ↓
 Pack to HTML (use scripts/pack_interactive_html.py, up to 3 problems per page)
     ↓
-Deliver HTML / .ggb to User
+Deliver .ggb + HTML to User
 ```
 
 For multiple problems (up to 3 per page): process problems strictly one at a time
