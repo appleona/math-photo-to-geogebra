@@ -3,7 +3,7 @@
 ## Skill Information
 
 - **Name**: math-photo-to-geogebra
-- **Version**: 1.0.0
+- **Version**: 1.3.0
 - **Target**: Hermes Agent
 - **Language**: 中文 / English
 
@@ -31,8 +31,9 @@ Use this skill when the user wants to:
 
 ```python
 # Essential tools in scripts/
-pack_ggb.py          # Pack XML to .ggb
-pack_ggb.py          # Package XML into .ggb
+pack_ggb.py                # Pack XML to .ggb
+pack_interactive_html.py   # Pack .ggb + image + meta.json into single-file interactive HTML
+image_utils.py             # Compress problem photo and convert to base64
 ```
 
 ## Workflow
@@ -50,12 +51,22 @@ Generate XML with Proper Text Spacing (间距≥1.5)
     ↓
 Pack to .ggb (use scripts/pack_ggb.py)
     ↓
-Upload to GeoGebra Web (optional, use scripts/upload_to_geogebra.py)
-    ↓
 Verify (use references/quality-check.md)
     ↓
-Share Link to User
+Ask User: Interactive HTML page or plain .ggb file?
+    ↓ (if interactive HTML)
+Write meta.json (answer + socratic questions + difficulty stars,
+    use references/socratic-questions-guide.md)
+    ↓
+Pack to HTML (use scripts/pack_interactive_html.py, up to 3 problems per page)
+    ↓
+Deliver HTML / .ggb to User
 ```
+
+For multiple problems (up to 3 per page): process problems strictly one at a time
+(analysis → XML → .ggb → meta.json), then pack all into one HTML in a single
+pack_interactive_html.py call. Do not expand multiple problems' analysis in parallel —
+context budget first.
 
 ## Golden Rules
 
@@ -108,6 +119,7 @@ Share Link to User
 5. **xml-cheatsheet.md** - Quick XML syntax reference
 6. **quality-check.md** - Verification checklist
 7. **constraint-guide.md** - Constraint modeling deep guide
+8. **socratic-questions-guide.md** - Socratic question writing + 5-star difficulty rubric
 
 ## Common Mistakes to Avoid
 
@@ -116,7 +128,7 @@ Share Link to User
 | Static lines for y=mx | User can't explore | Use slider for m |
 | Manual midpoint calc | Not dynamic | Use Midpoint tool |
 | Free point for "on segment" | Can drag outside | Use Point constraint |
-| Embed large images | GGB may fail | Use text or small images |
+| Embed large images in .ggb | GGB may fail | Use text or small images (embedding in HTML pages is fine) |
 
 ## Example Prompts
 
@@ -157,6 +169,6 @@ Before delivering .ggb file:
 ## Dependencies
 
 - Python 3.6+ (standard library only)
-- GeoGebra 6.0+ (to view .ggb files)
+- GeoGebra Class 6 (to view .ggb files; Windows 7 and below: use the web version)
 
 No external packages required.

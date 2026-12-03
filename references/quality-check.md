@@ -89,10 +89,52 @@
 ### 阶段6：视觉呈现
 
 - [ ] **颜色区分** - 不同元素用不同颜色区分
-- [ ] **线型区分** - 实线、虚线使用恰当
+- [ ] **线型区分** - 实线、虚线使用恰当（**辅助线必须长虚线 type="1"，建议配 thickness="2" 让虚实间隔更明显**）
 - [ ] **粗细区分** - 重要线段加粗显示
 - [ ] **布局合理** - 图形、文本、图片布局不重叠
 - [ ] **坐标轴** - 函数题显示坐标轴，几何题通常隐藏
+
+---
+
+### 阶段7：图形两阶段校验（强制执行，先静后动）
+
+#### 阶段7.1 形式一致性校验（对照原图）
+
+**只要原题带图，就必须先过这一关——图形方向错了，后面全白搭。**
+
+- [ ] **底边一致** - 原图哪条边在底部水平放置，生成图就是哪条边（原图 △ABC 以 BC 为底 → 生成图也必须以 BC 为底，禁止自作主张换边）
+- [ ] **顶点方位一致** - 每个顶点的相对方位与原图一致（C 在上方 → 生成图 C 也在上方）
+- [ ] **标签顺序一致** - 顶点标签的顺时针/逆时针顺序与原图相同
+- [ ] **特殊点位置一致** - 中点、垂足、动点初始位置与原图大致相符
+- [ ] **逐一比对** - 把原图中的每个点、每条线在生成图中点名核对一遍，不多不少
+
+#### 阶段7.2 动点约束与边界校验
+
+- [ ] **动点身份正确** - 能拖动的点恰好是题目规定的动点，不多不少
+- [ ] **动点写法正确** - 可拖动用单输入 `Point(路径)`；`Point(路径, 数值)` 会钉死；滑块驱动用 `Point(路径, 滑块变量)`
+- [ ] **基形固定** - 题目给定的顶点/基准点全部 `<fixed val="true"/>`，用户拖不动
+- [ ] **路径有界** - 动点只能约束到线段/圆弧等有界路径，禁止约束到直线/射线（会跑出画面）
+- [ ] **全程有效** - 把动点移到路径两端和中间，所有依赖对象全程 defined、不消失、不出视野
+- [ ] **关系全程成立** - 若页面展示了数值关系（如「AE = BE+CG」「BM:BC=0.5」），必须在路径两端和中间各取点做数值验证（`getValue` 对比）。**数量关系往往只在特定构型下成立**（如垂足在线段内/外会改变结论），动点路径必须裁剪到关系成立的构型区间内，并在答案中注明适用条件
+- [ ] **初始位置合理** - 动点初始位置不压在端点上，也尽量别直接停在答案位置（失去探究意义）
+
+**自动前置检查（必跑）：**
+
+```bash
+python scripts/validate_ggb.py output.ggb
+```
+
+拦截：钉死的动点、Intersect 单输出自动改名、未固定自由点、未定义引用、重复标签。
+有 ERROR 必须修复后再打包。
+
+**浏览器动态验证（有 InAppBrowser 时必做）：**
+
+1. 打开打包后的网页/ggb，等引擎就绪
+2. `getAllObjectNames()` + `isDefined()` 确认所有对象已定义（无 F_1/F_2 式自动改名残留）
+3. `getDefinitionString(动点)` 确认是"XX 上的点"
+4. 把动点移到两端和中间（`setCoords`），确认依赖对象全程 `isDefined() == true`
+5. 若页面展示数值关系，在每处位置用 `getValue()` 核对关系式成立（两端、中间各至少一点）
+6. 尝试移动基形顶点（`setCoords`），确认被拒绝（fixed 生效）
 
 ---
 
@@ -165,16 +207,9 @@
 
 **症状：** 打开ggb看不到原题图片
 
-**解决：** 使用Image命令嵌入
-```xml
-<command name="Image">
-    <input a0="&quot;data:image/png;base64,...&quot;"/>
-    <input a1="(-3, -8)"/>
-    <input a2="(16, 0)"/>
-    <input a3="(0, 10)"/>
-    <output a0="originalFigure"/>
-</command>
-```
+**解决：** ggb 内嵌 base64 图片 >10KB 不稳定，**不要**往 .ggb 里塞大图。
+正确做法：打包成互动网页，原图嵌入 HTML 侧栏的"原题图片"面板
+（`pack_interactive_html.py --problem xx.ggb meta.json 原图.jpg`）。
 
 ### 错误6：平行线不平行
 
@@ -243,47 +278,55 @@
 </command>
 ```
 
+### 错误11：动点被数值参数钉死（高频！）
+
+**症状：** 写了 `Point(路径, 0.35)` 想控制初始位置，结果点完全拖不动
+
+**原因：** Point 命令的第二输入是"路径参数绑定"，写数值字面量会把点钉死在该参数位置
+
+**解决：** 可拖动动点 = 单输入 `Point(路径)` + element 里写 `<coords>` 定初始位置
+```xml
+<command name="Point">
+    <input a0="sideAC"/>       <!-- 单输入：可拖动 -->
+    <output a0="E"/>
+</command>
+<element type="point" label="E">
+    <show object="true" label="true"/>
+    <coords x="0.99" y="0.99" z="1"/>   <!-- 初始位置（须在路径上） -->
+</element>
+```
+滑块驱动才是 `Point(路径, 滑块变量)`（此时拖滑块，不拖点）。
+
+### 错误12：Intersect 交点自动改名（高频！）
+
+**症状：** 声明了 `Intersect(圆, 线段)` 单输出 F，结果 F 未定义，依赖 F 的对象连锁失效；
+引擎里却冒出 F_1、F_2
+
+**原因：** 与圆/圆锥曲线/直线求交常产生多个交点，输出数不够时 GeoGebra 自动改名
+
+**解决：** 要么显式声明全部输出（`<output a0="F" a1="F2"/>` 并隐藏多余的），
+要么改用确定性构造（如 `Dilate` 位似、`Mirror` 对称）避开多交点歧义。
+
+### 错误13：基形顶点可以被用户拖动
+
+**症状：** 用户拖动题目给定的顶点 A，整个"已知图形"变形，题目条件全被破坏
+
+**解决：** 题目给定的基形顶点（非动点）全部加 `<fixed val="true"/>`；
+理想状态：页面上能拖动的只有题目规定的动点（和滑块）。
+
 ---
 
 ## 自动检查脚本
 
-```python
-def check_ggb_quality(xml_content):
-    """
-    自动检查ggb质量
-    """
-    checks = {
-        # 基础约束工具
-        'midpoint_tool': '<command name="Midpoint">' in xml_content,
-        'angle_bisector_tool': '<command name="AngleBisector">' in xml_content,
-        'perpendicular_tool': '<command name="PerpendicularLine">' in xml_content,
-        'intersect_tool': '<command name="Intersect">' in xml_content,
-        'parallel_tool': '<command name="Line">' in xml_content and 'line' in xml_content,
-        'circle_tool': '<command name="Circle">' in xml_content,
-        'tangent_tool': '<command name="Tangent">' in xml_content,
-        'angle_tool': '<command name="Angle">' in xml_content,
+使用 `scripts/validate_ggb.py`（真实可用的校验器，打包前必跑）：
 
-        # 基本元素
-        'text_element': '<element type="text"' in xml_content,
-        'image_element': '<element type="image"' in xml_content,
-        'segment_caption': '<caption val=' in xml_content,
-
-        # 约束正确性（负面检查）
-        'no_manual_midpoint': 'Midpoint' in xml_content or '<coords' not in xml_content,
-    }
-
-    # 检查是否有手动坐标替代约束工具
-    manual_issues = []
-    if '<coords' in xml_content and '<command name="Midpoint">' not in xml_content:
-        # 有点坐标但没有中点工具 - 可能手动计算了中点
-        pass  # 需要进一步人工检查
-
-    for check_name, result in checks.items():
-        status = "OK" if result else "MISSING"
-        print(f"{check_name}: {status}")
-
-    return all(checks.values())
+```bash
+python scripts/validate_ggb.py output.ggb   # 或直接检查 .xml
 ```
+
+自动拦截：钉死的动点、Intersect 单输出自动改名风险、未固定的自由点、
+未定义/前向引用、重复标签，并列出可拖动动点与滑块清单供人工核对。
+有 ERROR 时退出码为 1，必须修复后再交付。
 
 ---
 

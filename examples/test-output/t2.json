@@ -1,0 +1,14 @@
+{
+  "tab_title": "第2题·一次函数",
+  "problem_text": "已知 y=mx，当 x>-2 时 y 始终大于 y=0.5x-1，求 m 的取值范围。",
+  "difficulty": {
+    "knowledge": {"stars": 3, "reason": "一次函数图象与不等式恒成立"},
+    "comprehension": {"stars": 4, "reason": "“恒成立”需转化为图象位置关系"},
+    "synthesis": {"stars": 3, "reason": "函数与不等式结合"}
+  },
+  "answer": "解：临界状态是两条直线在 x=-2 处相交。\n由 -2m = 0.5×(-2) - 1 得 m = 1。\n结合图象旋转方向，m 的取值范围是 0.5 ≤ m ≤ 1。",
+  "socratic": [
+    {"question": "拖动滑块改变 m，直线 y=mx 在怎么变化？", "hint": "m 控制直线的什么？"},
+    {"question": "“始终大于”的临界状态是什么样子的？", "hint": "两条线在哪个 x 处贴在一起？"}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "tab_title": "第2题 朝阳·25",
+  "title": "直径所对圆周角上的动点与对称构造",
+  "problem_text": "在△ABC中，AB=AC，0°<∠BAC<60°．D是一个动点，且AD⊥BD，过点A在Rt△ABD的外侧作射线AE，使∠DAE=½∠BAC，点D关于直线AE的对称点为F．（1）如图1，当点D在△ABC的AC边上时，连接AF，FC，直接写出∠AFC的度数；（2）如图2，当点D在△ABC的外部，且在∠ABC的内部时，连接AF，FC，射线FD交BC于点M．①依题意补全图2；②用等式表示BM与BC的数量关系，并证明．（2026 朝阳初二期末）",
+  "difficulty": {
+    "knowledge":     {"stars": 5, "reason": "直径所对圆周角（轨迹识别）、轴对称性质、SAS 全等、AAS 全等"},
+    "comprehension": {"stars": 5, "reason": "「AD⊥BD 的动点」要读懂为圆弧轨迹，AE 的作法描述抽象"},
+    "synthesis":     {"stars": 5, "reason": "对称转化→全等→等角代换→再全等，是北京 28 题级别的长链条证明"}
+  },
+  "answer": "（1）∠AFC = 90°。\n（2）② BM = ½BC。\n证明：过点 C 作 CG∥BD，交 FM 的延长线于点 G。\n∵点 D 关于直线 AE 的对称点为 F，\n∴AD=AF，∠FAE=∠DAE=½∠BAC，∴∠DAF=∠BAC。\n∴∠DAF+∠DAC=∠BAC+∠DAC，即 ∠CAF=∠BAD。\n∵AC=AB，∴△CAF≌△BAD（SAS），∴CF=BD，∠AFC=∠ADB。\n∵AD⊥BD，∴∠ADB=∠AFC=90°，\n∴∠BDM+∠ADF = ∠DFC+∠AFD = 90°。\n∵AD=AF，∴∠ADF=∠AFD，∴∠BDM=∠DFC。\n∵CG∥BD，∴∠BDM=∠G，∴∠DFC=∠G，∴CF=CG，故 BD=CG。\n又∵∠BMD=∠CMG（对顶角），∴△BMD≌△CMG（AAS）。\n∴BM=CM，即 BM=½BC。",
+  "socratic": [
+    {"question": "「D 是动点，且 AD⊥BD」——拖动图中蓝色的点 D，它始终在哪条曲线上？为什么一定是这条曲线？", "hint": "∠ADB=90° 恒成立：直径所对的圆周角是直角，反之亦然。"},
+    {"question": "由对称知 AD=AF、∠DAF=2∠DAE=∠BAC。结合 AB=AC，你能找到哪两个三角形全等？", "hint": "∠CAF = ∠CAE+∠EAF，而 ∠BAD = ∠BAC+∠CAD？对照图形，用 ∠DAF=∠BAC 推出 ∠CAF=∠BAD，再用 SAS。"},
+    {"question": "由全等得 CF=BD、∠AFC=∠ADB=90°。要证 BM=½BC，即证 M 是 BC 中点——过 C 作 CG∥BD 交 FM 延长线于 G，想想这条辅助线能造出哪对全等三角形？", "hint": "目标是 △BMD 与 △CMG：已有一对对顶角，还缺一组边和一组角。"},
+    {"question": "缺的那组边是 BD=CG。已有 CF=BD，所以只要证 CF=CG——在△CFG 中，怎么证 ∠DFC=∠G？", "hint": "CG∥BD 给出 ∠G=∠BDM；而 ∠BDM+∠ADF=90°=∠DFC+∠AFD，又 AD=AF 给出 ∠ADF=∠AFD。"},
+    {"question": "证出 CF=CG=BD 之后，△BMD≌△CMG 用的是哪个判定？BM 与 BC 的关系就出来了。", "hint": "∠BDM=∠G、∠BMD=∠CMG、BD=CG——AAS。"}
+  ]
+}

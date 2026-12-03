@@ -1,0 +1,16 @@
+{
+  "tab_title": "第1题·直角三角形",
+  "title": "直角三角形边长问题",
+  "problem_text": "如图，在Rt△ABC中，∠A=90°，AB=6，AC=4，求斜边BC的长。",
+  "difficulty": {
+    "knowledge": {"stars": 1, "reason": "勾股定理直接应用"},
+    "comprehension": {"stars": 1, "reason": "条件直白，一步建模"},
+    "synthesis": {"stars": 1, "reason": "单一知识点"}
+  },
+  "answer": "解：由勾股定理，BC² = AB² + AC² = 36 + 16 = 52。\n所以 BC = 2√13 ≈ 7.21。",
+  "socratic": [
+    {"question": "题目给出的两条边 AB、AC 和直角是什么位置关系？", "hint": "直角夹在哪两条边之间？"},
+    {"question": "要求的 BC 在这个直角三角形里是什么角色？", "hint": "直角对着的边叫什么？"},
+    {"question": "知道了两条直角边，哪个定理可以直接算出斜边？"}
+  ]
+}

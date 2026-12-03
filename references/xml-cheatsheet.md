@@ -1,5 +1,17 @@
 # GeoGebra XML 快速参考
 
+## 版本策略（全面 Class 6）
+
+| 决策 | 取值 | 理由 |
+|------|------|------|
+| 目标版本 | **Class 6**（网页引擎 / 桌面版 6.x） | 互动课件走网页引擎，本身就是 Class 6 |
+| 文件头 | `format="5.0"` + `version="6.0.820.0"` | format="5.0" 是 Class 6 自己的存档格式，照常保留；version 写 6.x，与 Class 6 产出一致 |
+| 老系统用户 | Windows 7 及以下 → 直接用网页版 | 不再为 Class 5 桌面版做兼容承诺 |
+| 线型编号 | 0 实线 / 1 长虚线 / 2 短虚线 / 3 点线 / 4 点划线 | 见 SetLineStyle 官方文档 |
+| 虚线观感 | 辅助线 `type="1"` + `thickness="2"` | Class 6 用 Canvas 渲染虚线，偏细偏密，靠加粗补足（虚线间隔随线宽等比放大） |
+
+---
+
 ## 核心原则
 
 **使用GeoGebra原生工具，不要手动计算！**
@@ -10,7 +22,8 @@
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<geogebra format="5.0" version="5.4.920.0" app="classic">
+<!-- Class 6：format 保持 5.0（Class 6 自己的存档格式），version 写 6.x -->
+<geogebra format="5.0" version="6.0.820.0" app="classic">
 <euclidianView>
     <viewNumber viewNo="1"/>
     <coordSystem xZero="600" yZero="400" scale="50" yscale="50"/>
@@ -117,15 +130,19 @@
 </element>
 ```
 
-线型类型：
+线型类型（以 GeoGebra 官方 SetLineStyle 文档为准）：
 - `type="0"`: 实线
-- `type="1"`: 虚线
-- `type="2"`: 点线
+- `type="1"`: 长虚线（虚线 preset 中间隔最大，**辅助线用这个**）
+- `type="2"`: 短虚线
+- `type="3"`: 点线
+- `type="4"`: 点划线
+
+想让虚线更显眼：没有更大的虚线 preset，靠**加粗 thickness**（虚线间隔随线宽等比放大），辅助线建议 `type="1"` + `thickness="2"`。
 
 粗细建议：
 - 普通边线：`thickness="2"`
 - 所求目标：`thickness="4"`
-- 辅助线：`thickness="1"` 或 `2` + 虚线
+- 辅助线：`type="1"` + `thickness="2"`
 
 ---
 
@@ -453,7 +470,8 @@
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<geogebra format="5.0" version="5.4.920.0" app="classic">
+<!-- Class 6：format 保持 5.0（Class 6 自己的存档格式），version 写 6.x -->
+<geogebra format="5.0" version="6.0.820.0" app="classic">
 <euclidianView>
     <viewNumber viewNo="1"/>
     <coordSystem xZero="400" yZero="300" scale="50"/>

@@ -28,3 +28,7 @@ msi_extract/
 !references/**/*.md
 !*.md
 !.gitignore
+
+# Local test assets (exam PDFs, extracted page images)
+Test/
+.DS_Store

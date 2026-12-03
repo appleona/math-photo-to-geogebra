@@ -1,0 +1,19 @@
+{
+  "tab_title": "等腰直角三角形动点题",
+  "title": "等腰直角三角形中的动正方形（正方形判定与面积最值）",
+  "problem_text": "如图，在等腰直角三角形ABC中，∠ACB=90°，AC=BC=4，D是AB的中点，E、F分别是AC，BC上的点（点E不与端点A，C重合），且AE=CF，连接EF并取EF的中点O，连接DO并延长至点G，使GO=OD，连接DE、DF、GE、GF。\n(1) 求证：四边形EDFG是正方形；\n(2) 当点E在什么位置时，四边形EDFG的面积最小？并求四边形EDFG面积的最小值。",
+  "difficulty": {
+    "knowledge": {"stars": 3, "reason": "等腰直角三角形性质、中心对称、正方形判定，均属课本主干"},
+    "comprehension": {"stars": 3, "reason": "条件链较长（AE=CF、GO=OD），需逐条转化为图形关系"},
+    "synthesis": {"stars": 4, "reason": "正方形判定+余弦定理+二次函数最值，多模块串联"}
+  },
+  "answer": "(1) 证明：连接 CD。\n∵ △ABC 是等腰直角三角形，∠ACB=90°，D 是斜边 AB 的中点，\n∴ CD=AD，CD⊥AB，∠A=∠B=45°，且 CD 平分 ∠ACB，即 ∠DCF=45°。\n在 △ADE 和 △CDF 中：\nAD=CD，∠DAE=∠DCF=45°，AE=CF（已知），\n∴ △ADE ≌ △CDF（SAS）。\n∴ DE=DF，∠ADE=∠CDF。\n∴ ∠EDF = ∠EDC+∠CDF = ∠EDC+∠ADE = ∠ADC = 90°。\n又∵ O 是 EF 的中点，且 GO=OD，即 O 也是 DG 的中点，\n∴ 四边形 EDFG 的对角线 EF 与 DG 互相平分，EDFG 是平行四边形。\n又 DE=DF 且 ∠EDF=90°，\n∴ 四边形 EDFG 是正方形。\n\n(2) 设 AE=x（0<x<4）。在 △ADE 中，AD=2√2，∠DAE=45°，由余弦定理：\nDE² = AD²+AE²−2·AD·AE·cos45° = 8+x²−4x = (x−2)²+4。\n∴ 正方形面积 S = DE² = (x−2)²+4 ≥ 4。\n当 x=2，即 E 为 AC 的中点时，面积取得最小值，最小值为 4。",
+  "socratic": [
+    {"question": "点 E 在 AC 上移动时，图中哪些元素会跟着它一起动？把 E 和 F「绑」在一起的是哪个条件？", "hint": "AE=CF：E 从 A 走多远，F 就从 C 沿 CB 走多远。O 和 G 也是跟着 EF 走的。"},
+    {"question": "O 既是 EF 的中点，又是 DG 的中点（GO=OD）——仅凭「对角线互相平分」这一点，不管 E 怎么动，EDFG 已经必然是什么四边形？", "hint": "回忆判定定理：对角线互相平分的四边形是……平行四边形。"},
+    {"question": "平行四边形要升级成正方形，还缺哪两个条件？把目标写下来。", "hint": "邻边相等（DE=DF）+ 一个直角（∠EDF=90°）。接下来的任务就变成证这两条。"},
+    {"question": "要证两条线段相等，初中最常用的工具是全等三角形。DE 和 DF 能分别放进哪两个三角形里？这两个三角形中已经有哪些相等的条件？", "hint": "△ADE 和 △CDF：已知 AE=CF，∠DAE=∠DCF=45°，还缺一对边。"},
+    {"question": "还缺 AD=CD。这个条件从哪里来？D 是等腰直角三角形斜边 AB 的中点——现在你想连哪条辅助线了？", "hint": "连接 CD：斜边中线等于斜边的一半，所以 CD=AD，全等就凑齐了。辅助线是被「缺的条件」逼出来的。"},
+    {"question": "拖动课件上的蓝色点 E，盯住面积 S 的数字：什么时候最小？结合第(2)问，S=(AE−2)²+4 说明最小值出现在 AE 等于几时？", "hint": "S 先变小后变大，在 AE=2（E 为 AC 中点）时取到最小值 4。"}
+  ]
+}

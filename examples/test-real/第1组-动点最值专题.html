@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>真题互动测试 第1组：动点与最值</title>
+<script src="https://www.geogebra.org/apps/deployggb.js"
+        onerror="window.__ggbEngineFailed=true"></script>
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --card-border: #e5e9f2;
+  --text: #1f2937;
+  --text-dim: #6b7280;
+  --accent: #4f46e5;
+  --accent-soft: #eef2ff;
+  --accent-text: #ffffff;
+  --gold: #f59e0b;
+  --shadow: 0 2px 10px rgba(15, 23, 42, .07);
+  --overlay-bg: rgba(244, 246, 251, .92);
+  --danger: #dc2626;
+}
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --card-border: #334155;
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+  --accent: #818cf8;
+  --accent-soft: #312e81;
+  --accent-text: #0f172a;
+  --gold: #fbbf24;
+  --shadow: 0 2px 12px rgba(0, 0, 0, .4);
+  --overlay-bg: rgba(15, 23, 42, .92);
+  --danger: #f87171;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.7; transition: background .25s, color .25s;
+}
+button { font-family: inherit; cursor: pointer; }
+
+/* ── 顶栏 ─────────────────────────────── */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 20px;
+  background: var(--card); border-bottom: 1px solid var(--card-border);
+  box-shadow: var(--shadow);
+}
+.site-header h1 { font-size: 17px; font-weight: 700; flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme-btn {
+  border: 1px solid var(--card-border); background: var(--bg);
+  color: var(--text); border-radius: 999px; padding: 6px 14px; font-size: 14px;
+}
+.theme-btn:hover { border-color: var(--accent); }
+
+/* ── 题目切换标签 ─────────────────────── */
+.tab-bar {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  padding: 14px 20px 0;
+}
+.tab-btn {
+  border: 1px solid var(--card-border); background: var(--card);
+  color: var(--text-dim); border-radius: 10px 10px 0 0;
+  padding: 8px 18px; font-size: 14px; font-weight: 600;
+  border-bottom: none;
+}
+.tab-btn.active {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+[data-theme="dark"] .tab-btn.active { color: var(--accent-text); }
+
+/* ── 主布局 ───────────────────────────── */
+.layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px; padding: 14px 20px 28px; align-items: start;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── GeoGebra 画布与加载遮罩 ───────────── */
+.applet-card {
+  position: relative; background: var(--card);
+  border: 1px solid var(--card-border); border-radius: 14px;
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.applet-box { width: 100%; min-height: 420px; }
+.loading-overlay {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; background: var(--overlay-bg);
+  transition: opacity .4s; text-align: center; padding: 24px;
+}
+.loading-overlay.hidden { opacity: 0; pointer-events: none; }
+.spinner {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 4px solid var(--card-border); border-top-color: var(--accent);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.progress-track {
+  width: min(320px, 70%); height: 6px; border-radius: 3px;
+  background: var(--card-border); overflow: hidden;
+}
+.progress-bar {
+  height: 100%; width: 40%; border-radius: 3px; background: var(--accent);
+  animation: slide 1.4s ease-in-out infinite;
+}
+@keyframes slide {
+  0% { margin-left: -40%; } 100% { margin-left: 100%; }
+}
+.loading-text { font-size: 14px; color: var(--text-dim); }
+.loading-error { color: var(--danger); font-size: 14px; display: none; }
+
+/* ── 侧栏面板 ─────────────────────────── */
+.side-panel { display: flex; flex-direction: column; gap: 14px; }
+.panel {
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
+}
+.panel-head {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px; border: none; background: none;
+  color: var(--text); font-size: 14px; font-weight: 700; text-align: left;
+}
+.panel-head .chev { margin-left: auto; transition: transform .2s; color: var(--text-dim); }
+.panel.closed .panel-head .chev { transform: rotate(-90deg); }
+.panel-body { padding: 0 16px 14px; font-size: 14px; }
+.panel.closed .panel-body { display: none; }
+
+.orig-img { width: 100%; border-radius: 8px; border: 1px solid var(--card-border); display: block; }
+.problem-text { color: var(--text-dim); white-space: pre-wrap; word-break: break-word; }
+
+/* 难度评分 */
+.diff-row { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; }
+.diff-row + .diff-row { border-top: 1px dashed var(--card-border); }
+.diff-label { flex: 0 0 7em; font-weight: 600; font-size: 13px; }
+.stars { color: var(--gold); letter-spacing: 2px; font-size: 15px; white-space: nowrap; }
+.stars .off { opacity: .25; }
+/* 半星精度：灰底星 + 按宽度裁剪的金色星 */
+.stars-frac { position: relative; display: inline-block; color: var(--gold);
+  letter-spacing: 2px; font-size: 15px; white-space: nowrap; line-height: 1; }
+.stars-frac .stars-bg { opacity: .25; }
+.stars-frac .stars-fg { position: absolute; left: 0; top: 0; overflow: hidden;
+  white-space: nowrap; letter-spacing: 2px; }
+.diff-reason { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.diff-total { text-align: center; padding-top: 8px; font-size: 13px; color: var(--text-dim); }
+
+/* 答案 */
+.answer-content { white-space: pre-wrap; word-break: break-word; }
+.answer-blur { text-align: center; padding: 18px 0 8px; color: var(--text-dim); }
+.reveal-btn {
+  margin-top: 10px; border: none; border-radius: 999px;
+  background: var(--accent); color: #fff; padding: 8px 22px; font-size: 14px; font-weight: 600;
+}
+[data-theme="dark"] .reveal-btn { color: var(--accent-text); }
+.hide-btn {
+  margin-top: 12px; border: 1px solid var(--card-border); background: none;
+  color: var(--text-dim); border-radius: 999px; padding: 5px 16px; font-size: 13px;
+}
+
+/* 苏格拉底提问 */
+.socratic-q {
+  border-left: 3px solid var(--accent); background: var(--accent-soft);
+  border-radius: 0 10px 10px 0; padding: 10px 12px; margin-bottom: 10px;
+}
+.socratic-q .q-num { font-size: 12px; font-weight: 700; color: var(--accent); }
+.socratic-q .q-text { margin-top: 2px; }
+.hint-btn {
+  margin-top: 8px; border: none; background: none; color: var(--accent);
+  font-size: 13px; padding: 0;
+}
+.hint-text { display: none; margin-top: 6px; font-size: 13px; color: var(--text-dim);
+  border-top: 1px dashed var(--card-border); padding-top: 6px; }
+.next-q-btn {
+  width: 100%; border: 1px dashed var(--accent); background: none;
+  color: var(--accent); border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 600;
+}
+.socratic-done { text-align: center; font-size: 13px; color: var(--text-dim); padding: 6px 0; }
+
+.footer { text-align: center; font-size: 12px; color: var(--text-dim); padding: 0 20px 24px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1 id="page-title">真题互动测试 第1组：动点与最值</h1>
+  <button class="theme-btn" id="theme-toggle" aria-label="切换主题">🌙 深色</button>
+</header>
+
+<nav class="tab-bar" id="tab-bar"></nav>
+
+<main class="layout">
+  <section class="applet-card">
+    <div class="applet-box" id="ggb-container"></div>
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="spinner" id="spinner"></div>
+      <div class="progress-track" id="progress-track"><div class="progress-bar"></div></div>
+      <div class="loading-text" id="loading-text">正在加载 GeoGebra 引擎…</div>
+      <div class="loading-error" id="loading-error">
+        ⚠️ GeoGebra 引擎加载失败，请检查网络连接后刷新页面（引擎来自 geogebra.org，需联网）。
+      </div>
+    </div>
+  </section>
+
+  <aside class="side-panel" id="side-panel"></aside>
+</main>
+
+<footer class="footer">由 math-photo-to-geogebra 生成 · GeoGebra 引擎 © International GeoGebra Institute</footer>
+
+<script>
+/* ═══════════ 数据（由打包脚本注入） ═══════════ */
+const PROBLEMS = [{"tab_title": "第1题 丰台·15", "title": "垂直平分线上的动点与周长最值", "problem_text": "在△ABC中，AB=AC，BC=6，△ABC的面积为27，线段AB的垂直平分线分别交AB，AC于点E，F，若点D为BC的中点，点G为直线EF上的动点，则△BDG的周长的最小值为______．（2026 丰台初二期末）", "difficulty": {"knowledge": {"stars": 4, "reason": "等腰三角形三线合一、垂直平分线性质、面积公式、两点间线段最短"}, "comprehension": {"stars": 4, "reason": "需从「垂直平分线」读出 GA=GB 的转化信号，并识别动点最值模型"}, "synthesis": {"stars": 4, "reason": "转化—求高—折线化直三步串联，链条中等长度"}}, "answer": "连接 AD、AG。\n∵AB=AC，D 为 BC 中点，∴AD⊥BC，BD=½BC=3。\n由 S△ABC=27=½×BC×AD=3·AD，得 AD=9。\n∵G 在 AB 的垂直平分线 EF 上，∴GA=GB。\n∴△BDG 周长 = BD+BG+GD = 3+GA+GD ≥ 3+AD = 12（两点之间线段最短），\n当 G 位于 AD 与 EF 的交点 O 处时取等号。\n∴△BDG 周长的最小值为 12。", "socratic": [{"question": "拖动点 G，△BDG 周长的三条边 BD、BG、GD 中，哪一条的长度始终不变？", "hint": "D 是 BC 的中点，BC=6。"}, {"question": "BG 和 GD 都在变。点 G 在 AB 的垂直平分线上——这个条件能让 BG 转化成哪条线段？", "hint": "垂直平分线上的点到线段两端点的距离相等。"}, {"question": "转化后周长 = 3 + GA + GD。观察图中 G、A、D 三点的位置关系：GA+GD 什么时候最小？", "hint": "两点之间，线段最短——想象 G 恰好落在线段 AD 上。"}, {"question": "GA+GD 最小就等于 AD。AD 的长度能从题目哪个条件求出来？", "hint": "△ABC 的面积是 27，底 BC=6，高 AD 是多少？"}, {"question": "那么周长的最小值是多少？此时 G 在什么位置？", "hint": "G 是 AD 与 EF 的交点 O。"}], "ggbBase64": "UEsDBBQAAAAIAB15g11uVm+ubgYAAJAbAAAMAAAAZ2VvZ2VicmEueG1s3Vlbc9NGFH7nV2z10GmntS3bcUimURjZDqYPLZlJpw99k+2No9aWXEkODk+BksROgVBoAiQBOilt3AJJWmgbTBL+S2pZ8hN/oWe18i34IpsUaDOZ0Wp19uyeb79z2fXIqWwqiaaxooqyxDFeN8sgLMXkuCglOCajTbqGmFOjJ0YSWE7gqCKgSVlJCRrHBIhkbdygm3UP+VjSJ6TTHBNLCqoqxhgYiTOxpBgXBelzEZ8bPYHgb2Qamp9mUlGsIKspw8yMx/4Yk2UlPjGjajiFsl9gBT76/aB4hrYDg9BWY0ISQzsA3fV2VQOensCaBhaoSMhilWMmhaSKGZRQxHj1pSobTYTkpKwghWN8RF3CfkbpE8RGPEdMgBVKqqZkYhrYjjRRI9OXdnf0pR1v4MXeqn73orH2RH/6WM/NG8Xnpd1FY/WSvlgwLj4t7V7VvytUlp+X12f12T1AK6NNyTA3YDrlSk/JmuyC/yraDIoLGigHHOlq33G5kPEob87tlHbz5uZ1fX8D8cEQTMoHOR6el4MhbhAelTsbxuY28p1Eh/PXUeXBLcSHueEXezn9XhEGgYQ+V6h8U0CTYhbHX+zlkctVRS+JU1jSkDaThqnTsihpDEoKUZzkGJ6hQpagOiWfQ3L0SxwDPgAeuCZmvXgaREGqBjNrgcxaEBO+JNNTAmk1yluzTojnMZoWQN9A00dryfTDSxNZ5FFR1lI9wzHDDDrfSC6PbZ0DW4P/HVtdfstYtn9jQ/8dY7vZWveUmo+QxsHTOsVjciolSHEkCSlAYgInyEhmdESU0hkNCSwhOhK8hAOe0RE5o1W7VTGOeavTY+toia1qa6zCZg9zBHFTeOoL46Qo4QltJomRNiXGvpKwCiHQx9hrY9vRozsoQQpKqAUowVBfoAQd8u4tBoVvDwrfHyj8WwxK3bnCkHSCIfCxR5DXILGAj0Gy069BY9ZKOnz4cPEnkpvy7RzvEzFOo5ADkoW7Qtkc0MJvOKC1xMw8mNMXfwGYAByAzHj23Mz/DtWAeXsVOjsg1YF44SNACZks3x2so7yjo46Ndl7f0CsQr3NUH/t79sJpq+JBpK46WmxdhYIIJPgQ+Voq3gd29sS/NpF/rEf+jb09/Gth+ThW0liKi7FMUlCCogoLkxUnMERFdex0VyjI9tZMpEOOgVregE2uAIXEejqnl7drsLeq67UnQKPDHPHS8tYf5sJj/f4q8kKc+5WSiZTOV5bNgxv6QlHfykMZ3Y5eH0sanI/AyiZgKRwWuPUc0YBwd3SbieYQ2tcb6CLE+Yziz+U798y/tvWDS+CvlY1bxtpW+dY2QzFGY6dR49mIAWTpl/LNH4zlyySJ1KZHxvcFc3O+snBVn5+DIRA0K6vXzJtLdJtKz34sr0EAzZXX8zCUzmluXtJztyGqEsUPtmEKOkRfg41bdXbgGfe2hdc+VLalrsPS3ece9A8N+KyidsA9dHJ44GT/Zfy4719ers/tgwXSEtzv9vkDbJcTVvc8BhBb3gBrb/aENJyJIz1nMjqqDxRaEplSE0WAv5TO+noBWVMQ7gLhzBt3IIeToLC0Xf52BeShDVmoznF97rfOyX2c5qD6iuvYVCFocNs6PpH6yp2Hi/bQ9BcurMsSJwEj0M4BvG6fNzDA2g4wwAa8fgdnu7OkAggjku8B41qqJzcctQuWnaXyzT9pLCrtXzH2t0ggsGqu8tI1437Rkm+7La3DNy2ULMLWcmHDnpztMXqfPbbtqGbFY4nfFEN6bCZ1fgQqqkgYGcUNAE/fumsRei3CIwpntX7NRXguYpVl5v5D/fIKhbnHutY+AESOHqhwIth7NKCjjqH4qF4OvqFTZqR1sQ/mRXov9umo/w0ofAtQ+L5AcXi9+aZPQHaEW97RZ/fIjfJioTx7obyyUF5/CD4YDHN+RGucDve6UiaFFTFWT5vw9opZk86STStgC7kZb9SMoN/2RvQBsggIT3/DpX/jZn+Gs20S4rtfZ2Tto8OVx8FwxMYBcShIlFmaQS2HqBC8WVN7XlYEpHnP5Xd7P0Re1u17v12C1WAZ4w0qOhOKSNcDdnXoa/OySbkxvHsdHgS7IU1LGlrk2IVQrql8p+W1uXlR375nZ439ZUi7NP9SJZ23YNg92HEHzpB82d8OnDlSWPV98mRtp2btkyfrcBd8rfyYGFH/AYn8wFT9vWf0xD9QSwECFAMUAAAACAAdeYNdblZvrm4GAACQGwAADAAAAAAAAAAAAAAAgAEAAAAAZ2VvZ2VicmEueG1sUEsFBgAAAAABAAEAOgAAAJgGAAAAAA=="}, {"tab_title": "第2题 北师大附中·8", "title": "120°等腰三角形中的双动点最值", "problem_text": "如图，在△ABC中，BA=BC，∠ABC=120°，P，Q分别是边AC，BC上的两个动点，连接BP，PQ．若当BP与PQ的和最小时，PQ的长为1，则AC的长为（ ）A．3　B．4　C．6　D．8（2026 北师大附中初二期末）", "difficulty": {"knowledge": {"stars": 5, "reason": "轴对称转化、120°等腰三角形的边角关系、垂线段最短、解三角形"}, "comprehension": {"stars": 4, "reason": "双动点「和最小时 PQ=1」是反推边长的条件，表述抽象"}, "synthesis": {"stars": 5, "reason": "对称转化+特殊角计算+比例关系，接近压轴题的综合度"}}, "answer": "作 B 关于 AC 的对称点 B′，则 BP=B′P，BP+PQ=B′P+PQ。\n当 B′、P、Q 共线且 B′Q⊥BC 时，B′P+PQ 最小，等于 B′ 到 BC 的距离。\n设 BA=BC=a。由 BA=BC、∠ABC=120° 得 ∠BCA=30°；对称保持角度，∠B′CA=30°，\n故 ∠BCB′=60°，且 CB′=CB=a。\n∴B′ 到 BC 的距离 = a·sin60° = (√3/2)a，即 BP+PQ 的最小值为 (√3/2)a。\n此时垂线段 B′Q 被 AC 截于 P，可算得 PQ = (√3/6)a，由 PQ=1 得 a=2√3。\n∴AC = √3·a = 6，选 C。", "socratic": [{"question": "P 在 AC 上动、Q 在 BC 上动。先把 Q 固定不动：对固定的 Q，要让 BP+PQ 最小，关键在 BP——有什么办法把「B 到 AC 上一点的距离」转化掉？", "hint": "作 B 关于 AC 的对称点 B′，则 BP=B′P。"}, {"question": "转化后 BP+PQ = B′P+PQ，相当于从 B′ 经 P 折到 Q。P、Q 怎么取时这条折线最短？", "hint": "折线何时变直线？且 Q 在 BC 上，B′ 到 BC 的最短距离是什么？"}, {"question": "最小值就是 B′ 到直线 BC 的距离。设 BA=BC=a：∠BCB′ 是多少度？这个距离用 a 怎么表示？", "hint": "对称保持角度：∠BCA=∠B′CA=30°，所以 ∠BCB′=60°。"}, {"question": "取到最小值时 PQ=1。观察图中此时垂线段 B′Q 被 AC 截成 B′P 与 PQ 两段，它们的比是多少？", "hint": "在含 30°、60° 角的直角三角形里算一算 B′P 与 PQ 各占 B′Q 的几分之几。"}, {"question": "由 PQ=1 求出 a 之后，AC 是 a 的几倍？", "hint": "顶角 120° 的等腰三角形，底边 = 腰 × √3。"}], "ggbBase64": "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"}, {"tab_title": "第3题 丰台·8", "title": "关于第一象限角平分线的对称与交点判断", "problem_text": "在平面直角坐标系xOy中，点A，B分别是x轴，y轴正半轴上的动点，直线l平分第一象限，点A，B关于直线l的对称点为A′，B′，连接AB，A′B′，线段AB与A′B′的交点为M，给出如下结论：①点M必在直线l上；②△BAM≌△B′A′M；③点P是直线l上一动点，必有PA+PB>MA+MB；④线段AA′的长度一定小于线段BB′的长度．以上结论正确的是（ ）A．①②　B．③④　C．①②③　D．①②④（2026 丰台初二期末）", "difficulty": {"knowledge": {"stars": 4, "reason": "轴对称性质、全等判定 SSS、线段和的最值、点到直线距离"}, "comprehension": {"stars": 3, "reason": "四个结论需逐一验证，题干结构清晰"}, "synthesis": {"stars": 4, "reason": "③需构造反例（取等情形），④需量化比较，思维要求较高"}}, "answer": "①正确：A 与 A′、B 与 B′ 都关于 l 对称，故 AB 与 A′B′ 互为镜像，交点 M 必在对称轴 l 上。\n②正确：由对称得 AM=A′M，BM=B′M，AB=A′B′，SSS 得 △BAM≌△B′A′M。\n③错误：M 在线段 AB 上，故 MA+MB=AB。对 l 上任一点 P 有 PA=PA′，所以 PA+PB=PA′+PB≥A′B=AB=MA+MB；当 P 与 M 重合时取等号，「必有严格大于」不成立。\n④错误：AA′=√2·OA，BB′=√2·OB，长短取决于 OA 与 OB；当 OA>OB 时 AA′>BB′。\n故选 A（①②）。\n注：当 OA=OB 时 AB∥A′B′，M 不存在（退化情形），拖动时请避开 OA=OB。", "socratic": [{"question": "先拖动 A 或 B，盯住交点 M：它的轨迹始终落在哪条线上？为什么会这样？", "hint": "AB 与 A′B′ 关于直线 l 是什么关系？两条互为镜像的线段的交点在哪里？"}, {"question": "由「M 在 l 上」出发，要证 △BAM≌△B′A′M，三组对边分别从哪个性质得到？", "hint": "对称保持距离：AM 与 A′M、BM 与 B′M、AB 与 A′B′。"}, {"question": "③说「必有 PA+PB>MA+MB」。先算 MA+MB 等于什么？再想想：P 取在 l 上哪个特殊位置时，PA+PB 恰好等于它？", "hint": "M 在线段 AB 上；P 与 M 重合时 PA+PB=？「必有大于」允许取等吗？"}, {"question": "④比较 AA′ 与 BB′：A 到 l 的距离由 OA 怎么表示？把 A 拖远一点、B 拖近一点，看 AA′ 与 BB′ 谁更长。", "hint": "对应点间距 = 2×点到对称轴的距离，而 A 到 l 的距离 = OA·sin45°。"}], "ggbBase64": "UEsDBBQAAAAIAB15g10UuGjHMAUAALoUAAAMAAAAZ2VvZ2VicmEueG1szVjdU9tGEH/nr7jqoW5naixTnGGmNhmpL+1MKJ1x0wl9k+3DVitLriQTO09OCsFQEpimEDCkHykttKGYlDQFQ8L/QqwPnvgXutLJn1jGGGhhPNah273b/e3u7/YcvJ5JCmgMywoviSHK30tTCItRKcaL8RCVVke9A9T1wZ5gHEtxHJE5NCrJSU4NUQFLsqp3rZfuHeijrXdcKhWiogKnKHyUAk2cjgp8jOfEz3l8e7AHwV9wDIafpJMRLCN7KMHOlM+ZjEqSHAtnFRUnUeYLLMPkNVg3S4b9AzBWopyAYRyA17VxZQE8FsaqCg4oiMtgJUSpchpTKC7zMWdckYzEP5QESUZyiOoLwGJx5xkhTxAL+prsB/NEBRaJquA4UnnV2ry8s6XNbg0c7xe0ie1y6aGxsVHeyZnPfz5amjPXvtN2t7X8faN0YBTGteKusbYFMKXVhAT7ApgJbyohqZIXPhWYKRTjVFgYACSWvuX1Iu3JnP7TpPnqRXlnGlbSV6aM+Rnzn6L2ehx2zrzJ3c0imNX//EV7MA0DkDmaPzgqzJmPZ2FzffPv4/288axo3NslL7XlkrZZON6fQl5vBTsBJ7GoIjWbgu1TEi+qFBK4CBZC1DBNESlbUklIt5EU+RJHIRtGOUHBVUHyn69OeJTP4Bga44TGANTiraBMiLKibH/fqc8Hn2NTBxbewmLskm30n9vIkcs3ktjoP8XIqJRMcmIMiVwSjAzjuDVHDQZ5MZVWEUfbEUec38HVNxiU0mplKgV5O3zLeulz1mnpuuKsWvHIUevC/e6tH3GxfqQ760fOaX1dQU+vQy0ixqrehsqFAodSNR89Maf+Ot6f0WaL+rcLIN1Qqo0AfGrnWJ1lNRyqoapN1kHB1ExsB0VjDjOuGBCudcROpChIVRmXtvmWrrIt4oRUgrPe1GvY+4b5O5gkfcAl4/tPqcoToLMAevayQR9xA53tBnT2qoFOaOb9DkA3ll/ACYQEAN3tbISlMp2dQzcvm+IJe56FPG/wIm7JPTebiEcAwRun8o4lVXWDqHQU+pMe18feHyDRt58R59ky/taWYTUrYKQm+OhXIlYUGxBiHd021IwHGhHWA5FmrAEiHRESULX5scrPpaCGeFmW5AYkGQJkFbh66vKcimQTbXkuuITcAGwqoP7OsqiF96y79+xZvWevkPd1+cKi8s5DSBsrZ/La5g/ABUC5wMDl0qqVKkNW17p3YLPyVHUTRDraw/zvZGBObmurBeSHxf4gihaHP5g3Xz/SJqHNndImgMmXa/r69ro+PgtpOsyEhuE0yHOhCGygP34JJh3mfyUGzQwh/WVeW31+mPsePubBkr5YPHq6aCxv6isbZumZ1WTnctrMgv7NhPbqqVtit+pPnMxmm+IKTQfDnrk1IVoXwBKdBLglP/S144dOIfE4mHhagZLqDpXURcBSuR/+B8B8LKpwrwYDG6AhAbbRqYFRh9DQGdlg6MLIoHKedEgHgfZ0QM4P1oOMu1tQ83CDNZcKNifkyfEBB4qxvQftmbl2H+quTXvWpuiY5gTj0hmGOXuCOWr//+lcTbJzXPdYl+IDJ9kuis9Ru+LY1FJPn50zVkv6wiQwu1tKfYYzLg3/21+nJfUDcmUglwj7bmclMxwj5to9rfgjgtNksajN/abn9rSV9UpXDGfWNFFv8MVZGyLyDt3b9x7yw/e7bjcKFQz7yKrvji4WlnStxCuqFxEp2okU7USKdovUqFRPCv6+VqGxnKj92mb9Glf5gWyw519QSwECFAMUAAAACAAdeYNdFLhoxzAFAAC6FAAADAAAAAAAAAAAAAAAgAEAAAAAZ2VvZ2VicmEueG1sUEsFBgAAAAABAAEAOgAAAFoFAAAAAA=="}];
+
+/* ═══════════ 主题切换 ═══════════ */
+(function initTheme() {
+  const saved = localStorage.getItem('mptg-theme');
+  if (saved) document.documentElement.dataset.theme = saved;
+  updateThemeBtn();
+})();
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = cur;
+  localStorage.setItem('mptg-theme', cur);
+  updateThemeBtn();
+});
+function updateThemeBtn() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.getElementById('theme-toggle').textContent = dark ? '☀️ 浅色' : '🌙 深色';
+}
+
+/* ═══════════ 工具 ═══════════ */
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function nl2br(s) { return esc(s).replace(/\n/g, '<br>'); }
+function starsHtml(n) {
+  let h = '';
+  for (let i = 1; i <= 5; i++) h += i <= n ? '★' : '<span class="off">★</span>';
+  return h;
+}
+/* 半星精度：n 可取 0.5 步进，用覆盖裁剪实现半星 */
+function starsFracHtml(n) {
+  const v = Math.max(0, Math.min(5, n));
+  const pct = (v / 5 * 100).toFixed(1);
+  return '<span class="stars-frac"><span class="stars-bg">★★★★★</span>' +
+    '<span class="stars-fg" style="width:' + pct + '%">★★★★★</span></span>';
+}
+
+/* ═══════════ 状态 ═══════════ */
+let activeIdx = 0;
+let currentApplet = null;
+
+/* ═══════════ 题目切换 ═══════════ */
+function renderTabs() {
+  const bar = document.getElementById('tab-bar');
+  if (PROBLEMS.length <= 1) { bar.style.display = 'none'; return; }
+  bar.innerHTML = '';
+  PROBLEMS.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab-btn' + (i === activeIdx ? ' active' : '');
+    b.textContent = p.tab_title || ('题目 ' + (i + 1));
+    b.addEventListener('click', () => { if (i !== activeIdx) { activeIdx = i; renderTabs(); renderProblem(); } });
+    bar.appendChild(b);
+  });
+}
+
+/* ═══════════ GeoGebra 引擎加载 ═══════════ */
+function setLoading(stage) {
+  const overlay = document.getElementById('loading-overlay');
+  overlay.classList.remove('hidden');
+  document.getElementById('loading-text').textContent = stage;
+  document.getElementById('spinner').style.display = '';
+  document.getElementById('progress-track').style.display = '';
+  document.getElementById('loading-error').style.display = 'none';
+}
+function hideLoading() { document.getElementById('loading-overlay').classList.add('hidden'); }
+function failLoading() {
+  document.getElementById('spinner').style.display = 'none';
+  document.getElementById('progress-track').style.display = 'none';
+  document.getElementById('loading-text').textContent = '';
+  document.getElementById('loading-error').style.display = 'block';
+}
+function ensureEngine(cb, waited) {
+  if (window.__ggbEngineFailed) { failLoading(); return; }
+  if (window.GGBApplet) { cb(); return; }
+  if ((waited || 0) > 30000) { failLoading(); return; }
+  setTimeout(() => ensureEngine(cb, (waited || 0) + 200), 200);
+}
+
+function injectApplet(problem) {
+  setLoading('正在加载 GeoGebra 引擎…');
+  const container = document.getElementById('ggb-container');
+  container.innerHTML = '';
+  ensureEngine(() => {
+    setLoading('正在载入题目图形…');
+    const w = Math.max(280, container.clientWidth || 640);
+    const h = Math.max(420, Math.min(720, Math.round(w * 0.62)));
+    const params = {
+      appName: 'classic',
+      ggbBase64: problem.ggbBase64,
+      width: w, height: h,
+      showToolBar: false, showAlgebraInput: false, showMenuBar: false,
+      showResetIcon: true, enableRightClick: false,
+      borderColor: 'transparent',
+      appletOnLoad: function () { hideLoading(); }
+    };
+    currentApplet = new GGBApplet(params, true);
+    currentApplet.inject('ggb-container');
+    /* 兜底：30 秒未回调则撤下遮罩，避免永远转圈 */
+    setTimeout(() => {
+      const ov = document.getElementById('loading-overlay');
+      if (!ov.classList.contains('hidden')) hideLoading();
+    }, 30000);
+  });
+}
+
+/* ═══════════ 侧栏渲染 ═══════════ */
+function panelShell(icon, title, bodyHtml, closed) {
+  return '<section class="panel' + (closed ? ' closed' : '') + '">' +
+    '<button class="panel-head" onclick="this.parentNode.classList.toggle(\'closed\')">' +
+    '<span>' + icon + '</span><span>' + esc(title) + '</span>' +
+    '<span class="chev">▾</span></button>' +
+    '<div class="panel-body">' + bodyHtml + '</div></section>';
+}
+
+function renderSidePanel(p) {
+  const side = document.getElementById('side-panel');
+  const parts = [];
+
+  /* 原图对照 */
+  if (p.image && p.image.data) {
+    parts.push(panelShell('📷', '原题图片（对照 OCR）',
+      '<img class="orig-img" alt="原题图片" src="data:' + p.image.mime + ';base64,' + p.image.data + '">' +
+      (p.problem_text ? '<p class="problem-text" style="margin-top:10px">' + nl2br(p.problem_text) + '</p>' : ''),
+      false));
+  } else if (p.problem_text) {
+    parts.push(panelShell('📄', '题目文本', '<p class="problem-text">' + nl2br(p.problem_text) + '</p>', false));
+  }
+
+  /* 难度评分 */
+  if (p.difficulty) {
+    const d = p.difficulty; let total = 0; let rows = '';
+    [['knowledge', '知识点难度'], ['comprehension', '理解难度'], ['synthesis', '综合运用']].forEach(([k, label]) => {
+      const item = d[k]; if (!item) return;
+      const s = Math.max(1, Math.min(5, parseInt(item.stars, 10) || 1));
+      total += s;
+      rows += '<div class="diff-row"><div>' +
+        '<span class="diff-label">' + label + '</span>' +
+        '<span class="stars">' + starsHtml(s) + '</span>' +
+        (item.reason ? '<div class="diff-reason">' + esc(item.reason) + '</div>' : '') +
+        '</div></div>';
+    });
+    /* 综合难度 = 三维度平均，四舍五入到半星，最高 5 星 */
+    const avg = Math.min(5, Math.round((total / 3) * 2) / 2);
+    rows += '<div class="diff-total">综合难度 ' + starsFracHtml(avg) +
+      ' <b>' + avg.toFixed(1) + '</b> / 5 星</div>';
+    parts.push(panelShell('⭐', '难度评分', rows, false));
+  }
+
+  /* 答案（默认隐藏） */
+  if (p.answer) {
+    parts.push(panelShell('✅', '答案', '<div id="answer-slot"></div>', false));
+  }
+
+  /* 苏格拉底提问 */
+  if (p.socratic && p.socratic.length) {
+    parts.push(panelShell('💡', '想一想 · 引导式提问', '<div id="socratic-slot"></div>', false));
+  }
+
+  side.innerHTML = parts.join('');
+
+  if (p.answer) initAnswer(p);
+  if (p.socratic && p.socratic.length) initSocratic(p);
+}
+
+/* 显示/隐藏答案 */
+function initAnswer(p) {
+  const slot = document.getElementById('answer-slot');
+  slot.innerHTML =
+    '<div class="answer-blur" id="answer-blur">答案已隐藏，先自己试着做一遍吧 👀<br>' +
+    '<button class="reveal-btn" id="answer-reveal">显示答案</button></div>' +
+    '<div id="answer-body" style="display:none">' +
+    '<div class="answer-content">' + nl2br(p.answer) + '</div>' +
+    '<button class="hide-btn" id="answer-hide">收起答案</button></div>';
+  slot.querySelector('#answer-reveal').addEventListener('click', () => {
+    slot.querySelector('#answer-blur').style.display = 'none';
+    slot.querySelector('#answer-body').style.display = '';
+  });
+  slot.querySelector('#answer-hide').addEventListener('click', () => {
+    slot.querySelector('#answer-blur').style.display = '';
+    slot.querySelector('#answer-body').style.display = 'none';
+  });
+}
+
+/* 苏格拉底提问：逐题展开 */
+function initSocratic(p) {
+  const slot = document.getElementById('socratic-slot');
+  let shown = 0;
+  function renderStep() {
+    let html = '';
+    for (let i = 0; i < shown; i++) {
+      const q = p.socratic[i];
+      html += '<div class="socratic-q"><div class="q-num">问题 ' + (i + 1) + ' / ' + p.socratic.length + '</div>' +
+        '<div class="q-text">' + nl2br(q.question) + '</div>';
+      if (q.hint) {
+        html += '<button class="hint-btn" data-hint="' + i + '">💭 需要一点提示</button>' +
+          '<div class="hint-text" id="hint-' + i + '">' + nl2br(q.hint) + '</div>';
+      }
+      html += '</div>';
+    }
+    if (shown < p.socratic.length) {
+      html += '<button class="next-q-btn" id="next-q">' +
+        (shown === 0 ? '开始思考 →' : '我思考好了，下一问 →') + '</button>';
+    } else {
+      html += '<div class="socratic-done">🎉 问题都完成啦，回到图形里验证一下你的想法吧</div>';
+    }
+    slot.innerHTML = html;
+    slot.querySelectorAll('.hint-btn').forEach(b => b.addEventListener('click', () => {
+      const t = slot.querySelector('#hint-' + b.dataset.hint);
+      const open = t.style.display === 'block';
+      t.style.display = open ? 'none' : 'block';
+      b.textContent = open ? '💭 需要一点提示' : '🙈 收起提示';
+    }));
+    const next = slot.querySelector('#next-q');
+    if (next) next.addEventListener('click', () => { shown++; renderStep(); });
+  }
+  renderStep();
+}
+
+/* ═══════════ 渲染当前题目 ═══════════ */
+function renderProblem() {
+  const p = PROBLEMS[activeIdx];
+  if (p.title) document.getElementById('page-title').textContent = p.title;
+  renderSidePanel(p);
+  /* 等布局稳定后再量容器宽度注入画布，避免拿到未排版的宽度；
+     rAF 在后台标签页会被暂停，故与 setTimeout 双保险，先到者执行 */
+  renderSeq++;
+  const seq = renderSeq;
+  const go = () => { if (seq === renderSeq) { renderSeq++; injectApplet(p); } };
+  requestAnimationFrame(go);
+  setTimeout(go, 150);
+}
+let renderSeq = 0;
+
+/* 窗口尺寸变化时按新宽度重建当前题目的画布（去抖） */
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => injectApplet(PROBLEMS[activeIdx]), 300);
+});
+
+renderTabs();
+renderProblem();
+</script>
+</body>
+</html>

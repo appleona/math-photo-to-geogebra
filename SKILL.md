@@ -1,7 +1,7 @@
 ---
 name: math-photo-to-geogebra
-version: "1.2.0"
-description: 将简体中文数学题（七到九年级平面几何、直角坐标系函数）转换为GeoGebra交互图形，支持OCR文本显示和动态演示。Use when users need to (1) Convert math problem images to GeoGebra diagrams, (2) Recreate geometric figures with proper constraints, (3) Generate .ggb files with OCR text and dynamic sliders.
+version: "1.3.0"
+description: 将简体中文数学题（七到九年级平面几何、直角坐标系函数）转换为GeoGebra交互图形或单文件互动HTML网页（内嵌ggb与原图、显示/隐藏答案、苏格拉底式引导提问、五星难度评分、明暗双主题、多题切换）。Use when users need to (1) Convert math problem images to GeoGebra diagrams, (2) Recreate geometric figures with proper constraints, (3) Generate .ggb files with OCR text and dynamic sliders, (4) Package problems as interactive HTML courseware with answers, hints and difficulty ratings.
 ---
 
 # 数学拍照转 GeoGebra
@@ -73,6 +73,8 @@ description: 将简体中文数学题（七到九年级平面几何、直角坐�
          [步骤3] 生成XML
               ↓
          [步骤4] 打包ggb + 质量验证
+              ↓
+         [步骤5] 询问用户交付形式 → 互动网页 / 仅ggb文件
 ```
 
 ### 步骤1：题目结构化理解（必须先完成）
@@ -159,19 +161,123 @@ description: 将简体中文数学题（七到九年级平面几何、直角坐�
 1. 所有`"`在XML属性中必须转义为`&quot;`
 2. 点标签用大写字母（A, B, C...），线段用小写字母或描述性名称（sideAB, midline）
 3. 动态点用蓝色(r=0,g=0,b=255)，中点用紫色(r=255,g=0,b=255)，所求用红色(r=255,g=0,b=0)
-4. 辅助线用虚线(type=1)，实线用type=0
+4. 辅助线用长虚线(`type="1"`，这是虚线 preset 中间隔最大的；想更显眼就加粗到 `thickness="2"`，虚线间隔随线宽等比放大)，实线用type=0
+5. **可拖动动点** = 单输入 `Point(路径)` + element 里写 `<coords>` 定初始位置；**禁止** `Point(路径, 数值)`（会把点钉死）；滑块驱动才用 `Point(路径, 滑块变量)`
+6. **基形顶点必须固定**：题目给定的非动点顶点，element 里加 `<fixed val="true"/>`，保证页面上能拖动的只有题目规定的动点
+7. **Intersect 必须显式声明全部输出**（圆/线求交常产生多个交点，少声明会被自动改名 F_1/F_2 导致连锁失效）；能改用 Dilate/Mirror 等确定性构造时优先用后者
+8. **动点路径必须有界**：约束到线段/圆弧，禁止直线/射线（会拖出画面）
 
 ---
 
 ### 步骤4：打包ggb + 质量验证
 
-使用 `references/quality-check.md` 的清单逐项验证，重点检查：
+**先跑自动校验（必做）：**
+
+```bash
+python scripts/pack_ggb.py output.ggb -i output.xml
+python scripts/validate_ggb.py output.ggb     # 有 ERROR 必须修复后重打包
+```
+
+然后按 `references/quality-check.md` 逐项验证，其中**阶段7 两阶段图形校验强制执行**：
+
+1. **形式一致**：原题有图时，逐点逐线对照原图（底边、顶点方位、标签顺序必须一致）
+2. **动点与边界**：动点可拖且只有动点可拖、路径有界、全程依赖对象 defined、初始位置合理
+
+其余重点检查：
 - 约束工具使用是否正确（是否用了Midpoint而不是手动坐标）
-- 动态点是否能拖动且保持约束
 - 所求目标是否用红色突出显示
+- 辅助线是否用虚线
 - OCR文本是否完整
 
 ---
+
+### 步骤5：询问交付形式（互动网页 vs 仅ggb文件）
+
+ggb 打包完成且质量验证通过后，**必须询问用户**：
+
+> 课件做好了！要打包成**互动网页**（双击即开，带原图对照、答案、引导提问和难度评分），还是直接给你 **ggb 文件**（在 GeoGebra 里打开）？
+
+- 选**仅ggb文件** → 直接交付 .ggb，结束。
+- 选**互动网页** → 进入下方的"互动网页打包流程"。
+- 用户没有明确偏好时，推荐互动网页（无需安装 GeoGebra，手机也能看）。
+
+---
+
+## 互动网页打包流程
+
+### 功能一览
+
+单文件 HTML 课件，双击即开（GeoGebra 引擎从官方 CDN 在线加载，需联网，加载时有进度提示）：
+
+| 功能 | 说明 |
+|------|------|
+| ggb 内嵌 | .ggb 转 base64 嵌入网页，无需另存文件 |
+| 原图对照 | 原题照片嵌入网页侧栏，方便核对 OCR 是否有出入 |
+| 答案显示/隐藏 | 默认隐藏，点击"显示答案"展开，可再收起 |
+| 苏格拉底式提问 | 3–5 个层层递进的引导问题，逐问展开，每问可配提示 |
+| 难度五星评分 | 知识点难度 / 理解难度 / 综合运用 三维度各 1–5 星（5星≈北京中考28题） |
+| 明暗双主题 | 一键切换，自动记忆 |
+| 多题切换 | 最多 3 道题合一个网页，标签按钮切换 |
+
+### 流程
+
+```
+[1] 撰写元数据 meta.json（每题一份，schema 见下）
+      - problem_text：OCR 题目原文
+      - answer：分步解答
+      - socratic：3–5 个引导问题（写法见 references/socratic-questions-guide.md）
+      - difficulty：三维度五星评分（标准见同上指南）
+[2] 准备原题图片（如有）
+[3] 运行打包脚本：
+    python scripts/pack_interactive_html.py 输出.html \
+        --problem 题目1.ggb 题目1.json 原图1.jpg
+[4] 交付 HTML 文件
+```
+
+### 元数据 meta.json schema
+
+```json
+{
+  "tab_title": "第1题",
+  "title": "菱形最短路径问题",
+  "problem_text": "OCR 识别的题目原文…",
+  "difficulty": {
+    "knowledge":     {"stars": 3, "reason": "一句话理由"},
+    "comprehension": {"stars": 3, "reason": "一句话理由"},
+    "synthesis":     {"stars": 4, "reason": "一句话理由"}
+  },
+  "answer": "解：……（支持换行）",
+  "socratic": [
+    {"question": "引导问题1", "hint": "可选提示"},
+    {"question": "引导问题2"}
+  ]
+}
+```
+
+所有字段均可选，但 `problem_text`、`answer`、`socratic`、`difficulty` 是网页的核心价值，**默认必须写全**；`hint` 可省略。提问与评分的质量标准见 `references/socratic-questions-guide.md`。
+
+### 多题处理（最多 3 道）
+
+用户一次性给多道题（如拍照 3 道）时：
+
+1. **逐题串行处理**：完整做完第 1 题（理解→XML→ggb→meta.json），再开始第 2 题。不要并行展开多题的分析细节，避免上下文溢出。
+2. 每完成一题，把 ggb 和 meta.json 落盘，上下文里只保留一句话摘要。
+3. 全部完成后一次性打包：
+
+```bash
+python scripts/pack_interactive_html.py 错题集.html \
+    --problem t1.ggb t1.json p1.jpg \
+    --problem t2.ggb t2.json p2.jpg \
+    --problem t3.ggb t3.json p3.jpg
+```
+
+4. **上限 3 道**（脚本强制）。超过 3 道时主动建议用户分批生成多个网页。
+
+### 打包脚本说明
+
+- `scripts/pack_interactive_html.py` — HTML 打包器（模板在 `templates/interactive.html`）
+- `scripts/image_utils.py` — 原图压缩与 base64（装了 Pillow 会自动缩到长边 1200px；没装则原样嵌入并提示体积）
+- 原图嵌入网页**不受** ggb 内嵌图片 >10KB 的老限制（那个限制只针对 .ggb 文件内部）
 
 ## 常见题型建模指南
 
@@ -304,4 +410,9 @@ description: 将简体中文数学题（七到九年级平面几何、直角坐�
 - `references/problem-analysis-guide.md` - 人教版题目理解指南
 - `references/dynamic-demo-patterns.md` - 动态演示XML模板
 - `references/common-misunderstandings.md` - 常见理解偏差与修正
+- `references/socratic-questions-guide.md` - 苏格拉底式提问写法与难度五星评分标准
 - `scripts/pack_ggb.py` - ggb打包工具
+- `scripts/validate_ggb.py` - ggb静态校验（打包前必跑）
+- `scripts/pack_interactive_html.py` - 互动网页打包工具（ggb+原图+元数据 → 单文件HTML）
+- `scripts/image_utils.py` - 原题图片压缩与base64
+- `templates/interactive.html` - 互动网页模板

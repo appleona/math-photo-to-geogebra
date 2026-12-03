@@ -1,0 +1,18 @@
+{
+  "tab_title": "第2题 北师大附中·8",
+  "title": "120°等腰三角形中的双动点最值",
+  "problem_text": "如图，在△ABC中，BA=BC，∠ABC=120°，P，Q分别是边AC，BC上的两个动点，连接BP，PQ．若当BP与PQ的和最小时，PQ的长为1，则AC的长为（ ）A．3　B．4　C．6　D．8（2026 北师大附中初二期末）",
+  "difficulty": {
+    "knowledge":     {"stars": 5, "reason": "轴对称转化、120°等腰三角形的边角关系、垂线段最短、解三角形"},
+    "comprehension": {"stars": 4, "reason": "双动点「和最小时 PQ=1」是反推边长的条件，表述抽象"},
+    "synthesis":     {"stars": 5, "reason": "对称转化+特殊角计算+比例关系，接近压轴题的综合度"}
+  },
+  "answer": "作 B 关于 AC 的对称点 B′，则 BP=B′P，BP+PQ=B′P+PQ。\n当 B′、P、Q 共线且 B′Q⊥BC 时，B′P+PQ 最小，等于 B′ 到 BC 的距离。\n设 BA=BC=a。由 BA=BC、∠ABC=120° 得 ∠BCA=30°；对称保持角度，∠B′CA=30°，\n故 ∠BCB′=60°，且 CB′=CB=a。\n∴B′ 到 BC 的距离 = a·sin60° = (√3/2)a，即 BP+PQ 的最小值为 (√3/2)a。\n此时垂线段 B′Q 被 AC 截于 P，可算得 PQ = (√3/6)a，由 PQ=1 得 a=2√3。\n∴AC = √3·a = 6，选 C。",
+  "socratic": [
+    {"question": "P 在 AC 上动、Q 在 BC 上动。先把 Q 固定不动：对固定的 Q，要让 BP+PQ 最小，关键在 BP——有什么办法把「B 到 AC 上一点的距离」转化掉？", "hint": "作 B 关于 AC 的对称点 B′，则 BP=B′P。"},
+    {"question": "转化后 BP+PQ = B′P+PQ，相当于从 B′ 经 P 折到 Q。P、Q 怎么取时这条折线最短？", "hint": "折线何时变直线？且 Q 在 BC 上，B′ 到 BC 的最短距离是什么？"},
+    {"question": "最小值就是 B′ 到直线 BC 的距离。设 BA=BC=a：∠BCB′ 是多少度？这个距离用 a 怎么表示？", "hint": "对称保持角度：∠BCA=∠B′CA=30°，所以 ∠BCB′=60°。"},
+    {"question": "取到最小值时 PQ=1。观察图中此时垂线段 B′Q 被 AC 截成 B′P 与 PQ 两段，它们的比是多少？", "hint": "在含 30°、60° 角的直角三角形里算一算 B′P 与 PQ 各占 B′Q 的几分之几。"},
+    {"question": "由 PQ=1 求出 a 之后，AC 是 a 的几倍？", "hint": "顶角 120° 的等腰三角形，底边 = 腰 × √3。"}
+  ]
+}
