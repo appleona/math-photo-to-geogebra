@@ -1,7 +1,12 @@
 ---
 name: math-photo-to-geogebra
+slug: math-photo-to-geogebra
 version: "1.4.0"
-description: 将简体中文数学题（七到九年级平面几何、直角坐标系函数）转换为GeoGebra交互图形或单文件互动HTML网页（内嵌ggb与原图、显示/隐藏答案、苏格拉底式引导提问、五星难度评分、新课标考察点、明暗双主题、多题切换、手机/iPad自适应）。Use when users need to (1) Convert math problem images to GeoGebra diagrams, (2) Recreate geometric figures with proper constraints, (3) Generate .ggb files with OCR text and dynamic sliders, (4) Package problems as interactive HTML courseware with answers, hints and difficulty ratings.
+displayName: 数学错题变互动课件
+summary: 拍一道初中数学题，生成可拖动的互动动图课件：引导提问、隐藏答案、难度评分、新课标考点，家长辅导、学生错题重练、老师备课演示都能用
+description: 把初中数学题（拍照上传或输入文字）变成可交互的 GeoGebra 动图和单文件互动课件网页：动点可拖动、辅助线虚线显隐、原图对照、答案默认隐藏、苏格拉底式引导提问、三维度五星难度评分、新课标考察点、明暗双主题、最多 3 题一键切换、手机平板自适应。面向初中生错题重练、家长辅导孩子数学作业、老师把题目做成课堂动态演示。当用户上传数学题图片要求转 GeoGebra 图形、做动图/动态演示、生成互动课件或微课、把错题变成可视化讲解时使用。
+tags: [数学, 初中数学, 错题, 动图, 互动课件, 几何, 中考数学, 家长辅导, 老师备课, GeoGebra]
+homepage: https://github.com/appleona/math-photo-to-geogebra
 ---
 
 # 数学拍照转 GeoGebra
