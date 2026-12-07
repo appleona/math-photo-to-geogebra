@@ -1,7 +1,7 @@
 ---
 name: math-photo-to-geogebra
-version: "1.3.0"
-description: 将简体中文数学题（七到九年级平面几何、直角坐标系函数）转换为GeoGebra交互图形或单文件互动HTML网页（内嵌ggb与原图、显示/隐藏答案、苏格拉底式引导提问、五星难度评分、明暗双主题、多题切换）。Use when users need to (1) Convert math problem images to GeoGebra diagrams, (2) Recreate geometric figures with proper constraints, (3) Generate .ggb files with OCR text and dynamic sliders, (4) Package problems as interactive HTML courseware with answers, hints and difficulty ratings.
+version: "1.4.0"
+description: 将简体中文数学题（七到九年级平面几何、直角坐标系函数）转换为GeoGebra交互图形或单文件互动HTML网页（内嵌ggb与原图、显示/隐藏答案、苏格拉底式引导提问、五星难度评分、新课标考察点、明暗双主题、多题切换、手机/iPad自适应）。Use when users need to (1) Convert math problem images to GeoGebra diagrams, (2) Recreate geometric figures with proper constraints, (3) Generate .ggb files with OCR text and dynamic sliders, (4) Package problems as interactive HTML courseware with answers, hints and difficulty ratings.
 ---
 
 # 数学拍照转 GeoGebra
@@ -166,6 +166,7 @@ description: 将简体中文数学题（七到九年级平面几何、直角坐�
 6. **基形顶点必须固定**：题目给定的非动点顶点，element 里加 `<fixed val="true"/>`，保证页面上能拖动的只有题目规定的动点
 7. **Intersect 必须显式声明全部输出**（圆/线求交常产生多个交点，少声明会被自动改名 F_1/F_2 导致连锁失效）；能改用 Dilate/Mirror 等确定性构造时优先用后者
 8. **动点路径必须有界**：约束到线段/圆弧，禁止直线/射线（会拖出画面）
+9. **文字对象命名约定**：题目文字命名 `textProblem*`、解答/答案文字命名 `textAnswer*` 或 `textSolution*`（如 `textAnswerMin`）。打包网页时这些对象会自动从**嵌入版 ggb** 中剔除（网页侧栏已有题目与答案，画布保持纯净）；**独立 .ggb 保留全部文字**。点标签(lblA)、动态数值(textTry)、操作提示(textHint)等用其他名字，不受影响。
 
 ---
 
@@ -211,12 +212,14 @@ ggb 打包完成且质量验证通过后，**默认同时交付两个产物**，
 
 | 功能 | 说明 |
 |------|------|
-| ggb 内嵌 | .ggb 转 base64 嵌入网页，无需另存文件 |
-| 原图对照 | 原题照片嵌入网页侧栏，方便核对 OCR 是否有出入 |
-| 答案显示/隐藏 | 默认隐藏，点击"显示答案"展开，可再收起 |
+| ggb 内嵌 | .ggb 转 base64 嵌入网页，无需另存文件；嵌入版自动剔除题目/解答文字（textProblem*/textAnswer*/textSolution*），独立 .ggb 保留 |
+| 原图对照 | OCR 题目文本在侧栏首位，原题照片默认收起，点"显示原题"展开核对 |
 | 苏格拉底式提问 | 3–5 个层层递进的引导问题，逐问展开，每问可配提示 |
-| 难度五星评分 | 知识点难度 / 理解难度 / 综合运用 三维度各 1–5 星（5星≈北京中考28题） |
+| 难度五星评分 | 知识点难度 / 理解难度 / 综合运用 三维度各 1–5 星（5星≈北京中考28题），综合分取平均精确到半星 |
+| 新课标考察点 | 对应《义务教育数学课程标准（2022年版）》的考察内容，言简意赅逐条列出 |
+| 答案显示/隐藏 | 默认隐藏，点击"显示答案"展开，可再收起 |
 | 明暗双主题 | 一键切换，自动记忆 |
+| 多端适配 | 响应式布局，适配手机/iPad 竖屏与横屏；多题标签在窄屏可横向滑动 |
 | 多题切换 | 最多 3 道题合一个网页，标签按钮切换 |
 
 ### 流程
@@ -227,6 +230,7 @@ ggb 打包完成且质量验证通过后，**默认同时交付两个产物**，
       - answer：分步解答
       - socratic：3–5 个引导问题（写法见 references/socratic-questions-guide.md）
       - difficulty：三维度五星评分（标准见同上指南）
+      - curriculum：新课标考察点 2–4 条（言简意赅，建议补充）
 [2] 准备原题图片（如有）
 [3] 运行打包脚本：
     python scripts/pack_interactive_html.py 输出.html \
@@ -246,6 +250,10 @@ ggb 打包完成且质量验证通过后，**默认同时交付两个产物**，
     "comprehension": {"stars": 3, "reason": "一句话理由"},
     "synthesis":     {"stars": 4, "reason": "一句话理由"}
   },
+  "curriculum": [
+    "对应 2022 版新课标的考察点（言简意赅，2–4 条）",
+    "例：图形的轴对称；两点之间线段最短"
+  ],
   "answer": "解：……（支持换行）",
   "socratic": [
     {"question": "引导问题1", "hint": "可选提示"},
@@ -254,7 +262,7 @@ ggb 打包完成且质量验证通过后，**默认同时交付两个产物**，
 }
 ```
 
-所有字段均可选，但 `problem_text`、`answer`、`socratic`、`difficulty` 是网页的核心价值，**默认必须写全**；`hint` 可省略。提问与评分的质量标准见 `references/socratic-questions-guide.md`。
+所有字段均可选，但 `problem_text`、`answer`、`socratic`、`difficulty` 是网页的核心价值，**默认必须写全**；`hint` 可省略。`curriculum`（新课标考察点）建议补充，2–4 条、每条一句话即可。提问与评分的质量标准见 `references/socratic-questions-guide.md`。
 
 ### 多题处理（最多 3 道）
 

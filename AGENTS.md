@@ -3,7 +3,7 @@
 ## Skill Information
 
 - **Name**: math-photo-to-geogebra
-- **Version**: 1.3.0
+- **Version**: 1.4.0
 - **Target**: Hermes Agent
 - **Language**: 中文 / English
 
@@ -56,7 +56,7 @@ Verify (use references/quality-check.md)
 Dual deliverables by default: .ggb file AND interactive HTML page
 (only skip HTML when the user explicitly wants just the .ggb)
     ↓
-Write meta.json (answer + socratic questions + difficulty stars,
+Write meta.json (answer + socratic questions + difficulty stars + curriculum points,
     use references/socratic-questions-guide.md)
     ↓
 Pack to HTML (use scripts/pack_interactive_html.py, up to 3 problems per page)

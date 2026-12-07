@@ -3,15 +3,41 @@
   "title": "关于第一象限角平分线的对称与交点判断",
   "problem_text": "在平面直角坐标系xOy中，点A，B分别是x轴，y轴正半轴上的动点，直线l平分第一象限，点A，B关于直线l的对称点为A′，B′，连接AB，A′B′，线段AB与A′B′的交点为M，给出如下结论：①点M必在直线l上；②△BAM≌△B′A′M；③点P是直线l上一动点，必有PA+PB>MA+MB；④线段AA′的长度一定小于线段BB′的长度．以上结论正确的是（ ）A．①②　B．③④　C．①②③　D．①②④（2026 丰台初二期末）",
   "difficulty": {
-    "knowledge":     {"stars": 4, "reason": "轴对称性质、全等判定 SSS、线段和的最值、点到直线距离"},
-    "comprehension": {"stars": 3, "reason": "四个结论需逐一验证，题干结构清晰"},
-    "synthesis":     {"stars": 4, "reason": "③需构造反例（取等情形），④需量化比较，思维要求较高"}
+    "knowledge": {
+      "stars": 4,
+      "reason": "轴对称性质、全等判定 SSS、线段和的最值、点到直线距离"
+    },
+    "comprehension": {
+      "stars": 3,
+      "reason": "四个结论需逐一验证，题干结构清晰"
+    },
+    "synthesis": {
+      "stars": 4,
+      "reason": "③需构造反例（取等情形），④需量化比较，思维要求较高"
+    }
   },
   "answer": "①正确：A 与 A′、B 与 B′ 都关于 l 对称，故 AB 与 A′B′ 互为镜像，交点 M 必在对称轴 l 上。\n②正确：由对称得 AM=A′M，BM=B′M，AB=A′B′，SSS 得 △BAM≌△B′A′M。\n③错误：M 在线段 AB 上，故 MA+MB=AB。对 l 上任一点 P 有 PA=PA′，所以 PA+PB=PA′+PB≥A′B=AB=MA+MB；当 P 与 M 重合时取等号，「必有严格大于」不成立。\n④错误：AA′=√2·OA，BB′=√2·OB，长短取决于 OA 与 OB；当 OA>OB 时 AA′>BB′。\n故选 A（①②）。\n注：当 OA=OB 时 AB∥A′B′，M 不存在（退化情形），拖动时请避开 OA=OB。",
   "socratic": [
-    {"question": "先拖动 A 或 B，盯住交点 M：它的轨迹始终落在哪条线上？为什么会这样？", "hint": "AB 与 A′B′ 关于直线 l 是什么关系？两条互为镜像的线段的交点在哪里？"},
-    {"question": "由「M 在 l 上」出发，要证 △BAM≌△B′A′M，三组对边分别从哪个性质得到？", "hint": "对称保持距离：AM 与 A′M、BM 与 B′M、AB 与 A′B′。"},
-    {"question": "③说「必有 PA+PB>MA+MB」。先算 MA+MB 等于什么？再想想：P 取在 l 上哪个特殊位置时，PA+PB 恰好等于它？", "hint": "M 在线段 AB 上；P 与 M 重合时 PA+PB=？「必有大于」允许取等吗？"},
-    {"question": "④比较 AA′ 与 BB′：A 到 l 的距离由 OA 怎么表示？把 A 拖远一点、B 拖近一点，看 AA′ 与 BB′ 谁更长。", "hint": "对应点间距 = 2×点到对称轴的距离，而 A 到 l 的距离 = OA·sin45°。"}
+    {
+      "question": "先拖动 A 或 B，盯住交点 M：它的轨迹始终落在哪条线上？为什么会这样？",
+      "hint": "AB 与 A′B′ 关于直线 l 是什么关系？两条互为镜像的线段的交点在哪里？"
+    },
+    {
+      "question": "由「M 在 l 上」出发，要证 △BAM≌△B′A′M，三组对边分别从哪个性质得到？",
+      "hint": "对称保持距离：AM 与 A′M、BM 与 B′M、AB 与 A′B′。"
+    },
+    {
+      "question": "③说「必有 PA+PB>MA+MB」。先算 MA+MB 等于什么？再想想：P 取在 l 上哪个特殊位置时，PA+PB 恰好等于它？",
+      "hint": "M 在线段 AB 上；P 与 M 重合时 PA+PB=？「必有大于」允许取等吗？"
+    },
+    {
+      "question": "④比较 AA′ 与 BB′：A 到 l 的距离由 OA 怎么表示？把 A 拖远一点、B 拖近一点，看 AA′ 与 BB′ 谁更长。",
+      "hint": "对应点间距 = 2×点到对称轴的距离，而 A 到 l 的距离 = OA·sin45°。"
+    }
+  ],
+  "curriculum": [
+    "直角坐标系与一次函数图象（2022 版课标·函数）",
+    "关于直线 y=x 对称的点的坐标规律",
+    "命题判断与推理：全等、线段和比较（推理能力）"
   ]
 }

@@ -3,16 +3,45 @@
   "title": "等腰直角三角形中的对称点与线段和关系",
   "problem_text": "如图，在△ABC中，∠ACB=90°，AC=BC，点D是AC延长线上一点，连接BD，过点A作AE⊥BD于点E，连接CE．（1）求证：∠CAE=∠EBC；（2）作点C关于直线BD的对称点G，连接CG，EG．①依题意补全图形；②用等式表示线段AE，BE，CG之间的数量关系，并证明．（2026 丰台初二期末）",
   "difficulty": {
-    "knowledge":     {"stars": 4, "reason": "余角关系、轴对称性质、ASA/SAS 全等、等腰直角三角形"},
-    "comprehension": {"stars": 4, "reason": "「AE、BE、CG 的数量关系」需要先从动态演示中猜想再证明"},
-    "synthesis":     {"stars": 5, "reason": "辅助线（过C作CF⊥CE）+ 两次全等的转化链，达到压轴题综合度"}
+    "knowledge": {
+      "stars": 4,
+      "reason": "余角关系、轴对称性质、ASA/SAS 全等、等腰直角三角形"
+    },
+    "comprehension": {
+      "stars": 4,
+      "reason": "「AE、BE、CG 的数量关系」需要先从动态演示中猜想再证明"
+    },
+    "synthesis": {
+      "stars": 5,
+      "reason": "辅助线（过C作CF⊥CE）+ 两次全等的转化链，达到压轴题综合度"
+    }
   },
   "answer": "（1）∵∠ACB=90°，∴在△BCD 中 ∠CDE+∠EBC=90°。\n∵AE⊥BD，∴在 Rt△ADE 中 ∠CDE+∠CAE=90°（∠ADE=∠CDE，∠DAE=∠CAE）。\n∴∠CAE=∠EBC。\n（2）② AE = BE + CG。\n证明：过点 C 作 CF⊥CE 交 AE 于点 F。\n∵∠ACB=90°，∴∠ACF=∠BCE（同角的余角）。由（1）∠CAE=∠EBC，又 CA=CB，\n∴△CAF≌△CBE（ASA），∴CF=CE，AF=BE，∠CFA=∠CEB。\n∴△CFE 为等腰直角三角形，∠CFE=45°，∴∠CFA=∠CEB=135°，故 ∠CED=45°。\n由对称：∠GED=∠CED=45°，EG=EC，∴∠CEG=90°=∠ECF，又 CF=CE=EG，\n∴△CEG≌△ECF（SAS），∴EF=CG。\n∵AE = AF+FE，∴AE = BE+CG。\n（注：该关系在垂足 E 落在线段 BD 上的常规构型下成立；本课件中 D 的活动范围已限定在该构型内。）",
   "socratic": [
-    {"question": "先猜想再证明：拖动点 D，观察红色文本里 AE 与 BE+CG 两个值——你猜它们之间是什么关系？", "hint": "两个数值在任意位置都相等吗？"},
-    {"question": "要证 AE=BE+CG，自然想在 AE 上截出一段等于 BE。辅助线怎么作？过 C 作 CF⊥CE 交 AE 于 F——先证哪两个三角形全等，能把 AF 转化成 BE？", "hint": "△CAF 与 △CBE：CA=CB，∠CAE=∠CBE（第(1)问），还差一组角——∠ACF 与 ∠BCE 都是 ∠FCB 的余角吗？"},
-    {"question": "由全等得 CF=CE，所以 △CFE 是什么特殊三角形？∠CEB 是多少度？", "hint": "等腰直角三角形，∠CFE=45°，∠CFA=180°−45°。"},
-    {"question": "还剩 EF=CG 要证。G 是 C 关于 BD 的对称点，对称能给出 ∠GED 与 ∠CED、EG 与 EC 的什么关系？", "hint": "∠GED=∠CED=45°，所以 ∠CEG=90°；EG=EC=CF。"},
-    {"question": "最后 △CEG 与 △ECF 全等用哪个判定？结论如何拼出 AE=BE+CG？", "hint": "EG=CF，∠CEG=∠ECF=90°，CE 公共——SAS；AE=AF+FE。"}
+    {
+      "question": "先猜想再证明：拖动点 D，观察红色文本里 AE 与 BE+CG 两个值——你猜它们之间是什么关系？",
+      "hint": "两个数值在任意位置都相等吗？"
+    },
+    {
+      "question": "要证 AE=BE+CG，自然想在 AE 上截出一段等于 BE。辅助线怎么作？过 C 作 CF⊥CE 交 AE 于 F——先证哪两个三角形全等，能把 AF 转化成 BE？",
+      "hint": "△CAF 与 △CBE：CA=CB，∠CAE=∠CBE（第(1)问），还差一组角——∠ACF 与 ∠BCE 都是 ∠FCB 的余角吗？"
+    },
+    {
+      "question": "由全等得 CF=CE，所以 △CFE 是什么特殊三角形？∠CEB 是多少度？",
+      "hint": "等腰直角三角形，∠CFE=45°，∠CFA=180°−45°。"
+    },
+    {
+      "question": "还剩 EF=CG 要证。G 是 C 关于 BD 的对称点，对称能给出 ∠GED 与 ∠CED、EG 与 EC 的什么关系？",
+      "hint": "∠GED=∠CED=45°，所以 ∠CEG=90°；EG=EC=CF。"
+    },
+    {
+      "question": "最后 △CEG 与 △ECF 全等用哪个判定？结论如何拼出 AE=BE+CG？",
+      "hint": "EG=CF，∠CEG=∠ECF=90°，CE 公共——SAS；AE=AF+FE。"
+    }
+  ],
+  "curriculum": [
+    "轴对称的性质、等腰直角三角形的性质",
+    "线段数量关系的证明与转化（推理能力）",
+    "补全图形的作图能力（几何直观）"
   ]
 }

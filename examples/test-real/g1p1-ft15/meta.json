@@ -3,16 +3,45 @@
   "title": "垂直平分线上的动点与周长最值",
   "problem_text": "在△ABC中，AB=AC，BC=6，△ABC的面积为27，线段AB的垂直平分线分别交AB，AC于点E，F，若点D为BC的中点，点G为直线EF上的动点，则△BDG的周长的最小值为______．（2026 丰台初二期末）",
   "difficulty": {
-    "knowledge":     {"stars": 4, "reason": "等腰三角形三线合一、垂直平分线性质、面积公式、两点间线段最短"},
-    "comprehension": {"stars": 4, "reason": "需从「垂直平分线」读出 GA=GB 的转化信号，并识别动点最值模型"},
-    "synthesis":     {"stars": 4, "reason": "转化—求高—折线化直三步串联，链条中等长度"}
+    "knowledge": {
+      "stars": 4,
+      "reason": "等腰三角形三线合一、垂直平分线性质、面积公式、两点间线段最短"
+    },
+    "comprehension": {
+      "stars": 4,
+      "reason": "需从「垂直平分线」读出 GA=GB 的转化信号，并识别动点最值模型"
+    },
+    "synthesis": {
+      "stars": 4,
+      "reason": "转化—求高—折线化直三步串联，链条中等长度"
+    }
   },
   "answer": "连接 AD、AG。\n∵AB=AC，D 为 BC 中点，∴AD⊥BC，BD=½BC=3。\n由 S△ABC=27=½×BC×AD=3·AD，得 AD=9。\n∵G 在 AB 的垂直平分线 EF 上，∴GA=GB。\n∴△BDG 周长 = BD+BG+GD = 3+GA+GD ≥ 3+AD = 12（两点之间线段最短），\n当 G 位于 AD 与 EF 的交点 O 处时取等号。\n∴△BDG 周长的最小值为 12。",
   "socratic": [
-    {"question": "拖动点 G，△BDG 周长的三条边 BD、BG、GD 中，哪一条的长度始终不变？", "hint": "D 是 BC 的中点，BC=6。"},
-    {"question": "BG 和 GD 都在变。点 G 在 AB 的垂直平分线上——这个条件能让 BG 转化成哪条线段？", "hint": "垂直平分线上的点到线段两端点的距离相等。"},
-    {"question": "转化后周长 = 3 + GA + GD。观察图中 G、A、D 三点的位置关系：GA+GD 什么时候最小？", "hint": "两点之间，线段最短——想象 G 恰好落在线段 AD 上。"},
-    {"question": "GA+GD 最小就等于 AD。AD 的长度能从题目哪个条件求出来？", "hint": "△ABC 的面积是 27，底 BC=6，高 AD 是多少？"},
-    {"question": "那么周长的最小值是多少？此时 G 在什么位置？", "hint": "G 是 AD 与 EF 的交点 O。"}
+    {
+      "question": "拖动点 G，△BDG 周长的三条边 BD、BG、GD 中，哪一条的长度始终不变？",
+      "hint": "D 是 BC 的中点，BC=6。"
+    },
+    {
+      "question": "BG 和 GD 都在变。点 G 在 AB 的垂直平分线上——这个条件能让 BG 转化成哪条线段？",
+      "hint": "垂直平分线上的点到线段两端点的距离相等。"
+    },
+    {
+      "question": "转化后周长 = 3 + GA + GD。观察图中 G、A、D 三点的位置关系：GA+GD 什么时候最小？",
+      "hint": "两点之间，线段最短——想象 G 恰好落在线段 AD 上。"
+    },
+    {
+      "question": "GA+GD 最小就等于 AD。AD 的长度能从题目哪个条件求出来？",
+      "hint": "△ABC 的面积是 27，底 BC=6，高 AD 是多少？"
+    },
+    {
+      "question": "那么周长的最小值是多少？此时 G 在什么位置？",
+      "hint": "G 是 AD 与 EF 的交点 O。"
+    }
+  ],
+  "curriculum": [
+    "线段垂直平分线的性质（2022 版课标·图形的性质）",
+    "等腰三角形三线合一、三角形面积公式",
+    "两点之间线段最短——几何最值的转化思想（推理能力）"
   ]
 }

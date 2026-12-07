@@ -7,11 +7,14 @@
 网页特性:
   - GeoGebra 引擎通过官方 CDN (deployggb.js) 在线加载, 带进度提示
   - .ggb 以 base64 内嵌, 双击 HTML 即可使用
-  - 原题图片内嵌, 方便对照 OCR 是否有出入
+  - 嵌入版 ggb 自动剔除题目/解答文字（标签 textProblem*/textAnswer*/textSolution*），
+    独立 .ggb 文件保留全部文字
+  - 原题图片默认收起, 点击"显示原题"展开, 方便对照 OCR 是否有出入
   - 答案默认隐藏, 点击显示
   - 苏格拉底式引导提问, 逐问展开
-  - 三维度五星难度评分
+  - 三维度五星难度评分 + 新课标考察点
   - 明/暗双主题, 一键切换
+  - 响应式布局, 适配手机/iPad 竖屏与横屏
   - 最多支持 MAX_PROBLEMS 道题, 标签按钮切换
 
 使用方法:
@@ -46,6 +49,10 @@
       "socratic": [
         {"question": "BM 的长度会随着 M 的移动怎么变？", "hint": "B 和 D 关于 AC 什么关系？"},
         {"question": "能不能把 BM 转化成另一条线段？"}
+      ],
+      "curriculum": [                       // 新课标考察点（可选，言简意赅）
+        "图形的轴对称（2022 版课标·图形的变化）",
+        "两点之间线段最短的应用"
       ]
     }
 
@@ -54,11 +61,19 @@
 
 import argparse
 import base64
+import io
 import json
 import os
+import re
 import sys
+import zipfile
 
 MAX_PROBLEMS = 3
+
+# 嵌入版 ggb 需要剔除的文字对象标签前缀（大小写不敏感）：
+# 题目文字 textProblem* / 解答文字 textAnswer* / textSolution* / textSol*
+# 点标签(lblA 等)、动态数值(textTry)、操作提示(textHint)一律保留。
+STRIP_LABEL_PREFIXES = ('textproblem', 'textanswer', 'textsolution', 'textsol')
 
 # 模板与本脚本的相对位置: ../templates/interactive.html
 TEMPLATE_PATH = os.path.join(
@@ -66,9 +81,84 @@ TEMPLATE_PATH = os.path.join(
 )
 
 
-def read_ggb_base64(path):
+def _norm_text(s):
+    """压缩空白后比较，避免换行/空格差异导致匹配失败。"""
+    return re.sub(r'\s+', '', s or '')
+
+
+def strip_ggb_text(ggb_bytes, problem_text='', answer=''):
+    """剔除嵌入版 ggb 中的题目/解答文字，返回 (新ggb字节, 剔除数量)。
+
+    两条规则（满足其一即剔除）：
+      1. 标签以 textProblem/textAnswer/textSolution/textSol 开头（主规则，权威机制）；
+      2. Text 命令为**纯静态字面量**（不含对象引用/公式拼接）且与 meta 的
+         problem_text/answer 相互包含（字面量归一化后长度 ≥6）。
+         含公式的动态数值对象（如 "BP + PQ = " + sumBPQ）一律保留，
+         它们是交互反馈，不是题目/解答文字。
+    独立 .ggb 文件不受影响，仍保留全部文字。
+    """
+    zin = zipfile.ZipFile(io.BytesIO(ggb_bytes))
+    infos = zin.infolist()
+    entries = {i.filename: zin.read(i.filename) for i in infos}
+    zin.close()
+    if 'geogebra.xml' not in entries:
+        return ggb_bytes, 0
+    xml = entries['geogebra.xml'].decode('utf-8')
+
+    stripped = set()
+    # 规则 1：标签前缀
+    for m in re.finditer(r'<element type="text" label="([^"]+)"', xml):
+        if m.group(1).lower().startswith(STRIP_LABEL_PREFIXES):
+            stripped.add(m.group(1))
+
+    # 规则 2：纯静态字面量（无公式拼接）且内容匹配 meta 的题目/解答
+    haystacks = [n for n in (_norm_text(problem_text), _norm_text(answer)) if len(n) >= 6]
+    if haystacks:
+        static_re = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*$')
+        for m in re.finditer(r'<command name="Text">(.*?)</command>', xml, re.S):
+            block = m.group(0)
+            om = re.search(r'<output a0="([^"]+)"/>', block)
+            im = re.search(r'<input a0="([^"]*)"/>', block)
+            if not om or not im or om.group(1) in stripped:
+                continue
+            literal = im.group(1).replace('&quot;', '"')
+            sm = static_re.match(literal)
+            if not sm:  # 含对象引用/公式 → 动态数值，保留
+                continue
+            joined = _norm_text(sm.group(1))
+            if len(joined) >= 6 and any(joined in h or h in joined for h in haystacks):
+                stripped.add(om.group(1))
+
+    if not stripped:
+        return ggb_bytes, 0
+
+    # 删除对应 element 块与 Text 命令块（本工具生成的 XML 结构规整，块不嵌套）
+    xml = re.sub(
+        r'<element type="text" label="([^"]+)">.*?</element>',
+        lambda m: '' if m.group(1) in stripped else m.group(0),
+        xml, flags=re.S)
+    xml = re.sub(
+        r'<command name="Text">.*?</command>',
+        lambda m: '' if (re.search(r'<output a0="([^"]+)"/>', m.group(0))
+                         and re.search(r'<output a0="([^"]+)"/>', m.group(0)).group(1) in stripped)
+        else m.group(0),
+        xml, flags=re.S)
+
+    entries['geogebra.xml'] = xml.encode('utf-8')
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as zout:
+        for info in infos:
+            zout.writestr(info.filename, entries[info.filename])
+    return out.getvalue(), len(stripped)
+
+
+def read_ggb_base64(path, problem_text='', answer=''):
     with open(path, 'rb') as f:
-        return base64.b64encode(f.read()).decode('ascii')
+        data = f.read()
+    data, n = strip_ggb_text(data, problem_text, answer)
+    if n:
+        print('[INFO] 嵌入版 ggb 已剔除 %d 个题目/解答文字对象: %s' % (n, path))
+    return base64.b64encode(data).decode('ascii')
 
 
 def load_meta(path):
@@ -121,12 +211,21 @@ def build_problem(spec):
         'difficulty': meta.get('difficulty'),
         'answer': meta.get('answer') or '',
         'socratic': meta.get('socratic') or [],
-        'ggbBase64': read_ggb_base64(ggb_path),
+        'curriculum': meta.get('curriculum') or [],
+        'ggbBase64': read_ggb_base64(ggb_path, meta.get('problem_text') or '', meta.get('answer') or ''),
     }
     # 校验 socratic 结构
     for i, q in enumerate(problem['socratic']):
         if not isinstance(q, dict) or not q.get('question'):
             raise ValueError('socratic 第 %d 项缺少 question 字段: %s' % (i + 1, meta_path))
+    # 校验 curriculum（新课标考察点）：字符串或字符串数组，归一化为数组
+    if isinstance(problem['curriculum'], str):
+        problem['curriculum'] = [problem['curriculum']] if problem['curriculum'].strip() else []
+    if not isinstance(problem['curriculum'], list):
+        raise ValueError('curriculum 必须是字符串数组: %s' % meta_path)
+    for i, c in enumerate(problem['curriculum']):
+        if not isinstance(c, str) or not c.strip():
+            raise ValueError('curriculum 第 %d 项必须是非空字符串: %s' % (i + 1, meta_path))
     if image_path:
         problem['image'] = process_image(image_path)
     return problem

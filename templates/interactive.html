@@ -57,13 +57,28 @@ button { font-family: inherit; cursor: pointer; }
 .theme-btn {
   border: 1px solid var(--card-border); background: var(--bg);
   color: var(--text); border-radius: 999px; padding: 6px 14px; font-size: 14px;
+  flex: 0 0 auto;
 }
 .theme-btn:hover { border-color: var(--accent); }
+@media (max-width: 480px) {
+  .site-header { padding: 10px 14px; gap: 8px; }
+  .site-header h1 { font-size: 15px; }
+  .theme-btn { padding: 5px 12px; font-size: 13px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .site-header { padding: 6px 14px; }
+}
 
 /* ── 题目切换标签 ─────────────────────── */
 .tab-bar {
   display: flex; gap: 8px; flex-wrap: wrap;
   padding: 14px 20px 0;
+}
+@media (max-width: 480px) {
+  /* 多题时标签横向滑动，避免折行挤压 */
+  .tab-bar { padding: 10px 12px 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn { flex: 0 0 auto; padding: 7px 14px; font-size: 13px; }
 }
 .tab-btn {
   border: 1px solid var(--card-border); background: var(--card);
@@ -78,11 +93,20 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ── 主布局 ───────────────────────────── */
 .layout {
-  display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 360px);
   gap: 16px; padding: 14px 20px 28px; align-items: start;
 }
-@media (max-width: 900px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
+/* iPad 竖屏（768px）及以下：画布与侧栏上下排布 */
+@media (max-width: 1024px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 12px 16px 24px; gap: 14px; }
+}
+/* 手机竖屏 */
+@media (max-width: 480px) {
+  .layout { padding: 10px 12px 20px; gap: 12px; }
+}
+/* 手机横屏等矮屏：压缩纵向占用 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .layout { padding: 8px 12px 16px; gap: 10px; }
 }
 
 /* ── GeoGebra 画布与加载遮罩 ───────────── */
@@ -92,6 +116,9 @@ button { font-family: inherit; cursor: pointer; }
   box-shadow: var(--shadow); overflow: hidden;
 }
 .applet-box { width: 100%; min-height: 420px; }
+@media (max-width: 1024px) { .applet-box { min-height: 380px; } }
+@media (max-width: 480px) { .applet-box { min-height: 300px; } }
+@media (max-height: 500px) and (orientation: landscape) { .applet-box { min-height: 240px; } }
 .loading-overlay {
   position: absolute; inset: 0; z-index: 10;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -137,6 +164,31 @@ button { font-family: inherit; cursor: pointer; }
 
 .orig-img { width: 100%; border-radius: 8px; border: 1px solid var(--card-border); display: block; }
 .problem-text { color: var(--text-dim); white-space: pre-wrap; word-break: break-word; }
+
+/* 显示/收起原题 */
+.orig-toggle {
+  margin-top: 10px; width: 100%; border: 1px dashed var(--card-border);
+  background: var(--accent-soft); color: var(--accent);
+  border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 600;
+}
+.orig-wrap { display: none; margin-top: 10px; }
+.orig-wrap.open { display: block; }
+
+/* 新课标考察点 */
+.curr-list { list-style: none; }
+.curr-list li {
+  position: relative; padding: 5px 0 5px 20px; font-size: 13.5px;
+  line-height: 1.6; border-bottom: 1px dashed var(--card-border);
+}
+.curr-list li:last-child { border-bottom: none; }
+.curr-list li::before {
+  content: "🎯"; position: absolute; left: 0; top: 5px; font-size: 12px;
+}
+@media (max-width: 480px) {
+  .panel-head { padding: 11px 14px; font-size: 14px; }
+  .panel-body { padding: 0 14px 12px; }
+  .reveal-btn, .next-q-btn, .orig-toggle { min-height: 42px; } /* 触控友好 */
+}
 
 /* 难度评分 */
 .diff-row { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; }
@@ -304,7 +356,9 @@ function injectApplet(problem) {
   ensureEngine(() => {
     setLoading('正在载入题目图形…');
     const w = Math.max(280, container.clientWidth || 640);
-    const h = Math.max(420, Math.min(720, Math.round(w * 0.62)));
+    /* 窄屏（手机竖屏）用更矮的画布，横屏桌面用更高的 */
+    const minH = w < 560 ? 300 : (w < 900 ? 380 : 420);
+    const h = Math.max(minH, Math.min(720, Math.round(w * 0.62)));
     const params = {
       appName: 'classic',
       ggbBase64: problem.ggbBase64,
@@ -337,17 +391,24 @@ function renderSidePanel(p) {
   const side = document.getElementById('side-panel');
   const parts = [];
 
-  /* 原图对照 */
-  if (p.image && p.image.data) {
-    parts.push(panelShell('📷', '原题图片（对照 OCR）',
-      '<img class="orig-img" alt="原题图片" src="data:' + p.image.mime + ';base64,' + p.image.data + '">' +
-      (p.problem_text ? '<p class="problem-text" style="margin-top:10px">' + nl2br(p.problem_text) + '</p>' : ''),
-      false));
-  } else if (p.problem_text) {
-    parts.push(panelShell('📄', '题目文本', '<p class="problem-text">' + nl2br(p.problem_text) + '</p>', false));
+  /* ① 题目文本（OCR）+ 原题图片（默认收起，按钮展开/收起） */
+  if (p.problem_text || (p.image && p.image.data)) {
+    let body = '';
+    if (p.problem_text) body += '<p class="problem-text">' + nl2br(p.problem_text) + '</p>';
+    if (p.image && p.image.data) {
+      body += '<button class="orig-toggle" id="orig-toggle">📷 显示原题</button>' +
+        '<div class="orig-wrap" id="orig-wrap"><img class="orig-img" alt="原题图片" src="data:' +
+        p.image.mime + ';base64,' + p.image.data + '"></div>';
+    }
+    parts.push(panelShell('📄', '题目', body, false));
   }
 
-  /* 难度评分 */
+  /* ② 苏格拉底提问 */
+  if (p.socratic && p.socratic.length) {
+    parts.push(panelShell('💡', '想一想 · 引导式提问', '<div id="socratic-slot"></div>', false));
+  }
+
+  /* ③ 难度评分 */
   if (p.difficulty) {
     const d = p.difficulty; let total = 0; let rows = '';
     [['knowledge', '知识点难度'], ['comprehension', '理解难度'], ['synthesis', '综合运用']].forEach(([k, label]) => {
@@ -367,20 +428,31 @@ function renderSidePanel(p) {
     parts.push(panelShell('⭐', '难度评分', rows, false));
   }
 
-  /* 答案（默认隐藏） */
+  /* ④ 新课标考察点 */
+  if (p.curriculum && p.curriculum.length) {
+    const items = p.curriculum.map(c => '<li>' + nl2br(c) + '</li>').join('');
+    parts.push(panelShell('🎓', '新课标考察点', '<ul class="curr-list">' + items + '</ul>', false));
+  }
+
+  /* ⑤ 答案（默认隐藏） */
   if (p.answer) {
     parts.push(panelShell('✅', '答案', '<div id="answer-slot"></div>', false));
   }
 
-  /* 苏格拉底提问 */
-  if (p.socratic && p.socratic.length) {
-    parts.push(panelShell('💡', '想一想 · 引导式提问', '<div id="socratic-slot"></div>', false));
-  }
-
   side.innerHTML = parts.join('');
 
-  if (p.answer) initAnswer(p);
+  /* 原题展开/收起 */
+  const origBtn = document.getElementById('orig-toggle');
+  if (origBtn) {
+    origBtn.addEventListener('click', () => {
+      const wrap = document.getElementById('orig-wrap');
+      const open = wrap.classList.toggle('open');
+      origBtn.textContent = open ? '📷 收起原题' : '📷 显示原题';
+    });
+  }
+
   if (p.socratic && p.socratic.length) initSocratic(p);
+  if (p.answer) initAnswer(p);
 }
 
 /* 显示/隐藏答案 */
