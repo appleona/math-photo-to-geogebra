@@ -412,13 +412,16 @@ function renderSidePanel(p) {
   if (p.difficulty) {
     const d = p.difficulty; let total = 0; let rows = '';
     [['knowledge', '知识点难度'], ['comprehension', '理解难度'], ['synthesis', '综合运用']].forEach(([k, label]) => {
-      const item = d[k]; if (!item) return;
-      const s = Math.max(1, Math.min(5, parseInt(item.stars, 10) || 1));
+      const item = d[k]; if (item == null) return;
+      /* 兼容两种写法：对象 {"stars":n,"reason":"…"} 或直接写数字 */
+      const s = Math.max(1, Math.min(5, Math.round(typeof item === 'number'
+        ? item : (parseFloat(item.stars) || 1))));
       total += s;
+      const reason = typeof item === 'object' ? item.reason : '';
       rows += '<div class="diff-row"><div>' +
         '<span class="diff-label">' + label + '</span>' +
         '<span class="stars">' + starsHtml(s) + '</span>' +
-        (item.reason ? '<div class="diff-reason">' + esc(item.reason) + '</div>' : '') +
+        (reason ? '<div class="diff-reason">' + esc(reason) + '</div>' : '') +
         '</div></div>';
     });
     /* 综合难度 = 三维度平均，四舍五入到半星，最高 5 星 */
