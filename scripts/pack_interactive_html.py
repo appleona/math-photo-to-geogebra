@@ -15,6 +15,7 @@
   - 三维度五星难度评分 + 新课标考察点
   - 明/暗双主题, 一键切换
   - 响应式布局, 适配手机/iPad 竖屏与横屏
+  - 所有模块可拖拽换位并自动吸附 12 列网格, 布局自动记忆, 一键复位
   - 最多支持 MAX_PROBLEMS 道题, 标签按钮切换
 
 使用方法:
@@ -132,18 +133,33 @@ def strip_ggb_text(ggb_bytes, problem_text='', answer=''):
     if not stripped:
         return ggb_bytes, 0
 
-    # 删除对应 element 块与 Text 命令块（本工具生成的 XML 结构规整，块不嵌套）
-    xml = re.sub(
-        r'<element type="text" label="([^"]+)">.*?</element>',
-        lambda m: '' if m.group(1) in stripped else m.group(0),
-        xml, flags=re.S)
-    xml = re.sub(
-        r'<command name="Text">.*?</command>',
-        lambda m: '' if (re.search(r'<output a0="([^"]+)"/>', m.group(0))
-                         and re.search(r'<output a0="([^"]+)"/>', m.group(0)).group(1) in stripped)
-        else m.group(0),
-        xml, flags=re.S)
+    # 删除对应 element 块与 Text 命令块（兼容 /> 前空格与属性顺序变化）
+    def _el_label(tag_str):
+        lm = re.search(r'\blabel="([^"]+)"', tag_str)
+        return lm.group(1) if lm else None
 
+    def _out_label(tag_str):
+        om = re.search(r'<output[^>]*>', tag_str)
+        if not om:
+            return None
+        am = re.search(r'\ba0="([^"]+)"', om.group(0))
+        return am.group(1) if am else None
+
+    def repl_element(m):
+        lbl = _el_label(m.group(0))
+        return '' if lbl in stripped else m.group(0)
+
+    def repl_cmd(m):
+        lbl = _out_label(m.group(0))
+        return '' if lbl in stripped else m.group(0)
+
+    xml = re.sub(r'<element\b[^>]*\btype="text"[^>]*>.*?</element\s*>',
+                 repl_element, xml, flags=re.S)
+    # 兼容属性顺序 label 在 type 前的写法
+    xml = re.sub(r'<element\b(?![^>]*\btype="text")[^>]*\blabel="[^"]+"[^>]*type="text"[^>]*>.*?</element\s*>',
+                 repl_element, xml, flags=re.S)
+    xml = re.sub(r'<command\b[^>]*\bname="Text"[^>]*>.*?</command\s*>',
+                 repl_cmd, xml, flags=re.S)
     entries['geogebra.xml'] = xml.encode('utf-8')
     out = io.BytesIO()
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as zout:

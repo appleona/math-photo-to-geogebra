@@ -91,23 +91,55 @@ button { font-family: inherit; cursor: pointer; }
 }
 [data-theme="dark"] .tab-btn.active { color: var(--accent-text); }
 
-/* ── 主布局 ───────────────────────────── */
+/* ── 主布局：12 列栅格（模块可拖拽换位，自动吸到网格） ── */
 .layout {
-  display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 360px);
-  gap: 16px; padding: 14px 20px 28px; align-items: start;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: row dense; grid-auto-rows: auto;
+  gap: 16px; padding: 14px 20px 28px; align-items: stretch;
 }
-/* iPad 竖屏（768px）及以下：画布与侧栏上下排布 */
+.mod-card { grid-column: span var(--span, 4); min-width: 0; }
 @media (max-width: 1024px) {
-  .layout { grid-template-columns: minmax(0, 1fr); padding: 12px 16px 24px; gap: 14px; }
+  .layout { gap: 12px; padding: 12px 16px 24px; }
+  .layout .mod-card { --span: 6 !important; }
+  .layout #mod-canvas, .layout [data-mod-id="answer"] { --span: 12 !important; }
 }
-/* 手机竖屏 */
-@media (max-width: 480px) {
-  .layout { padding: 10px 12px 20px; gap: 12px; }
+@media (max-width: 640px) {
+  .layout { padding: 10px 12px 20px; gap: 10px; }
+  .layout .mod-card { --span: 12 !important; }
 }
-/* 手机横屏等矮屏：压缩纵向占用 */
 @media (max-height: 500px) and (orientation: landscape) {
   .layout { padding: 8px 12px 16px; gap: 10px; }
 }
+
+/* 拖拽重排 */
+.drag-handle {
+  flex: 0 0 auto; cursor: grab; user-select: none; touch-action: none;
+  color: var(--text-dim); font-size: 15px; line-height: 1;
+  padding: 6px 4px; border-radius: 6px; display: inline-flex; align-items: center;
+}
+.drag-handle:hover { background: var(--accent-soft); color: var(--accent); }
+body.is-dragging, body.is-dragging * { user-select: none !important; cursor: grabbing !important; }
+.mod-card.dragging {
+  opacity: .45; outline: 2px dashed var(--accent); outline-offset: -2px;
+  transition: none;
+}
+.mod-card { transition: box-shadow .15s; }
+.span-btn {
+  flex: 0 0 auto; border: 1px solid transparent; background: none; color: var(--text-dim);
+  border-radius: 6px; font-size: 14px; padding: 3px 6px; line-height: 1;
+}
+.span-btn:hover { border-color: var(--card-border); color: var(--accent); background: var(--accent-soft); }
+.layout-reset-btn {
+  border: 1px solid var(--card-border); background: var(--bg); color: var(--text);
+  border-radius: 999px; padding: 6px 12px; font-size: 13px; flex: 0 0 auto;
+}
+.layout-reset-btn:hover { border-color: var(--accent); }
+@media (max-width: 640px) { .layout-reset-btn .reset-word { display: none; } }
+.canvas-bar {
+  display: flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border-bottom: 1px solid var(--card-border); background: var(--card);
+}
+.canvas-bar-tip { font-size: 12px; color: var(--text-dim); flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* ── GeoGebra 画布与加载遮罩 ───────────── */
 .applet-card {
@@ -152,12 +184,16 @@ button { font-family: inherit; cursor: pointer; }
   background: var(--card); border: 1px solid var(--card-border);
   border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
 }
-.panel-head {
-  width: 100%; display: flex; align-items: center; gap: 8px;
-  padding: 12px 16px; border: none; background: none;
-  color: var(--text); font-size: 14px; font-weight: 700; text-align: left;
+ .panel-head {
+  display: flex; align-items: center; gap: 4px;
+  padding: 8px 12px; color: var(--text);
 }
-.panel-head .chev { margin-left: auto; transition: transform .2s; color: var(--text-dim); }
+.panel-toggle {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+  border: none; background: none; color: var(--text);
+  font-size: 14px; font-weight: 700; text-align: left; padding: 4px 0;
+}
+.panel-head .chev { margin-left: auto; transition: transform .2s; color: var(--text-dim); font-weight: 400; }
 .panel.closed .panel-head .chev { transform: rotate(-90deg); }
 .panel-body { padding: 0 16px 14px; font-size: 14px; }
 .panel.closed .panel-body { display: none; }
@@ -244,13 +280,19 @@ button { font-family: inherit; cursor: pointer; }
 
 <header class="site-header">
   <h1 id="page-title">__PAGE_TITLE__</h1>
+  <button class="layout-reset-btn" id="layout-reset" title="恢复默认模块排列">⟲<span class="reset-word"> 复位布局</span></button>
   <button class="theme-btn" id="theme-toggle" aria-label="切换主题">🌙 深色</button>
 </header>
 
 <nav class="tab-bar" id="tab-bar"></nav>
 
-<main class="layout">
-  <section class="applet-card">
+<main class="layout" id="layout">
+  <section class="applet-card mod-card" id="mod-canvas" data-mod-id="canvas">
+    <div class="canvas-bar">
+      <span class="drag-handle" title="按住拖动图区换位（自动吸到网格）">⠿</span>
+      <span class="canvas-bar-tip">图形演示 · 拖动 ⠿ 可与解答/提示并排对照</span>
+      <button class="span-btn" data-span-for="canvas" title="切换图区宽度">⇄</button>
+    </div>
     <div class="applet-box" id="ggb-container"></div>
     <div class="loading-overlay" id="loading-overlay">
       <div class="spinner" id="spinner"></div>
@@ -262,7 +304,6 @@ button { font-family: inherit; cursor: pointer; }
     </div>
   </section>
 
-  <aside class="side-panel" id="side-panel"></aside>
 </main>
 
 <footer class="footer">由 math-photo-to-geogebra 生成 · GeoGebra 引擎 © International GeoGebra Institute</footer>
@@ -378,17 +419,22 @@ function injectApplet(problem) {
   });
 }
 
-/* ═══════════ 侧栏渲染 ═══════════ */
-function panelShell(icon, title, bodyHtml, closed) {
-  return '<section class="panel' + (closed ? ' closed' : '') + '">' +
-    '<button class="panel-head" onclick="this.parentNode.classList.toggle(\'closed\')">' +
+/* ═══════════ 模块面板渲染（全部可直接放进主栅格拖拽） ═══════════ */
+function panelShell(icon, title, bodyHtml, closed, modId) {
+  return '<section class="panel mod-card' + (closed ? ' closed' : '') + '" data-mod-id="' + modId + '">' +
+    '<div class="panel-head">' +
+    '<span class="drag-handle" title="按住拖动模块换位（自动吸到网格）">⠿</span>' +
+    '<button class="panel-toggle" onclick="this.closest(\'.panel\').classList.toggle(\'closed\')">' +
     '<span>' + icon + '</span><span>' + esc(title) + '</span>' +
     '<span class="chev">▾</span></button>' +
-    '<div class="panel-body">' + bodyHtml + '</div></section>';
+    '<button class="span-btn" data-span-for="' + modId + '" title="切换模块宽度（吸到网格）">⇄</button>' +
+    '</div><div class="panel-body">' + bodyHtml + '</div></section>';
 }
 
 function renderSidePanel(p) {
-  const side = document.getElementById('side-panel');
+  /* 只替换面板模块，保留画布节点不销毁 GeoGebra 实例 */
+  document.querySelectorAll('#layout .panel.mod-card').forEach(el => el.remove());
+  const layout = document.getElementById('layout');
   const parts = [];
 
   /* ① 题目文本（OCR）+ 原题图片（默认收起，按钮展开/收起） */
@@ -400,12 +446,12 @@ function renderSidePanel(p) {
         '<div class="orig-wrap" id="orig-wrap"><img class="orig-img" alt="原题图片" src="data:' +
         p.image.mime + ';base64,' + p.image.data + '"></div>';
     }
-    parts.push(panelShell('📄', '题目', body, false));
+    parts.push(panelShell('📄', '题目', body, false, 'problem'));
   }
 
   /* ② 苏格拉底提问 */
   if (p.socratic && p.socratic.length) {
-    parts.push(panelShell('💡', '想一想 · 引导式提问', '<div id="socratic-slot"></div>', false));
+    parts.push(panelShell('💡', '想一想 · 引导式提问', '<div id="socratic-slot"></div>', false, 'socratic'));
   }
 
   /* ③ 难度评分 */
@@ -428,21 +474,26 @@ function renderSidePanel(p) {
     const avg = Math.min(5, Math.round((total / 3) * 2) / 2);
     rows += '<div class="diff-total">综合难度 ' + starsFracHtml(avg) +
       ' <b>' + avg.toFixed(1) + '</b> / 5 星</div>';
-    parts.push(panelShell('⭐', '难度评分', rows, false));
+    parts.push(panelShell('⭐', '难度评分', rows, false, 'difficulty'));
   }
 
   /* ④ 新课标考察点 */
   if (p.curriculum && p.curriculum.length) {
     const items = p.curriculum.map(c => '<li>' + nl2br(c) + '</li>').join('');
-    parts.push(panelShell('🎓', '新课标考察点', '<ul class="curr-list">' + items + '</ul>', false));
+    parts.push(panelShell('🎓', '新课标考察点', '<ul class="curr-list">' + items + '</ul>', false, 'curriculum'));
   }
 
   /* ⑤ 答案（默认隐藏） */
   if (p.answer) {
-    parts.push(panelShell('✅', '答案', '<div id="answer-slot"></div>', false));
+    parts.push(panelShell('✅', '答案', '<div id="answer-slot"></div>', false, 'answer'));
   }
 
-  side.innerHTML = parts.join('');
+  parts.forEach(html => {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html.trim();
+    layout.appendChild(tpl.content.firstElementChild);
+  });
+  applySavedLayout();
 
   /* 原题展开/收起 */
   const origBtn = document.getElementById('orig-toggle');
@@ -512,6 +563,139 @@ function initSocratic(p) {
   renderStep();
 }
 
+/* ═══════════ 模块拖拽重排（吸附 12 列网格 + 本地记忆） ═══════════ */
+const LAYOUT_KEY = 'mptg-module-layout-v1';
+const DEFAULT_ORDER = ['canvas', 'problem', 'socratic', 'difficulty', 'curriculum', 'answer'];
+const DEFAULT_SPANS = { canvas: 8, problem: 4, socratic: 4, difficulty: 4, curriculum: 4, answer: 12 };
+const SPAN_CHOICES = [3, 4, 6, 8, 9, 12];
+let layoutMap = loadLayoutMap();
+
+function loadLayoutMap() {
+  const def = {};
+  DEFAULT_ORDER.forEach((id, i) => def[id] = { span: DEFAULT_SPANS[id], rank: i });
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
+    if (Array.isArray(saved)) {
+      const valid = saved.filter(x => x && DEFAULT_ORDER.includes(x.id));
+      if (valid.length) {
+        valid.forEach((x, i) => def[x.id] = { span: DEFAULT_SPANS[x.id] && x.span ? x.span : DEFAULT_SPANS[x.id], rank: i });
+      }
+    }
+  } catch (e) {}
+  return def;
+}
+function saveLayoutMap() {
+  const cards = Array.from(document.querySelectorAll('#layout .mod-card'));
+  cards.forEach((c, i) => {
+    const id = c.dataset.modId;
+    const span = parseInt(c.dataset.userSpan || DEFAULT_SPANS[id], 10);
+    layoutMap[id] = { span, rank: i };
+  });
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(cards.map(c => ({ id: c.dataset.modId, span: layoutMap[c.dataset.modId].span })))); } catch (e) {}
+}
+function applySavedLayout() {
+  const layout = document.getElementById('layout');
+  const cards = Array.from(layout.querySelectorAll('.mod-card'));
+  cards.sort((a, b) => {
+    const ra = (layoutMap[a.dataset.modId] || { rank: 99 }).rank;
+    const rb = (layoutMap[b.dataset.modId] || { rank: 99 }).rank;
+    return ra - rb;
+  });
+  cards.forEach(c => {
+    const st = layoutMap[c.dataset.modId] || { span: DEFAULT_SPANS[c.dataset.modId] };
+    c.dataset.userSpan = st.span;
+    c.style.setProperty('--span', st.span);
+    layout.appendChild(c);
+  });
+}
+document.getElementById('layout-reset').addEventListener('click', () => {
+  try { localStorage.removeItem(LAYOUT_KEY); } catch (e) {}
+  layoutMap = loadLayoutMap();
+  applySavedLayout();
+  scheduleFitCanvas();
+});
+
+/* 宽度循环切换按钮（事件委托） */
+document.getElementById('layout').addEventListener('click', e => {
+  const b = e.target.closest('.span-btn');
+  if (!b) return;
+  const card = document.getElementById(b.dataset.spanFor === 'canvas' ? 'mod-canvas' : '') ||
+    document.querySelector('#layout [data-mod-id="' + b.dataset.spanFor + '"]');
+  if (!card) return;
+  const cur = parseInt(card.dataset.userSpan || DEFAULT_SPANS[card.dataset.modId] || 4, 10);
+  const next = SPAN_CHOICES[(SPAN_CHOICES.indexOf(cur) + 1) % SPAN_CHOICES.length];
+  card.dataset.userSpan = next;
+  card.style.setProperty('--span', next);
+  saveLayoutMap();
+  scheduleFitCanvas();
+});
+
+/* 指针拖拽：手柄按下 → 实时按指针位置重排 DOM（CSS Grid 自动吸附到格子） */
+(function initDragReorder() {
+  const layout = document.getElementById('layout');
+  let drag = null;
+  layout.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.drag-handle');
+    if (!h || e.button !== 0) return;
+    const card = h.closest('.mod-card');
+    if (!card) return;
+    e.preventDefault();
+    drag = { card, x0: e.clientX, y0: e.clientY, active: false, handle: h, pid: e.pointerId };
+    try { h.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  layout.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!drag.active) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      drag.active = true;
+      drag.card.classList.add('dragging');
+      document.body.classList.add('is-dragging');
+    }
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const target = under ? under.closest('#layout .mod-card') : null;
+    if (!target || target === drag.card) return;
+    const r = target.getBoundingClientRect();
+    const cy = r.top + r.height / 2;
+    const before = (e.clientY < cy - r.height * 0.18) ||
+      (Math.abs(e.clientY - cy) <= r.height * 0.18 && e.clientX < r.left + r.width / 2);
+    if (before) {
+      if (drag.card.nextSibling !== target) layout.insertBefore(drag.card, target);
+    } else {
+      if (target.nextSibling !== drag.card) layout.insertBefore(drag.card, target.nextSibling);
+    }
+  });
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.pid)) return;
+    if (drag.active) {
+      drag.card.classList.remove('dragging');
+      document.body.classList.remove('is-dragging');
+      saveLayoutMap();
+      scheduleFitCanvas();
+    }
+    try { drag.handle.releasePointerCapture(drag.pid); } catch (err) {}
+    drag = null;
+  }
+  layout.addEventListener('pointerup', endDrag);
+  layout.addEventListener('pointercancel', endDrag);
+})();
+
+/* 画布随模块宽度变化调整尺寸：优先 setSize 保持已拖动的点不丢失 */
+let fitTimer = null;
+function fitCanvas() {
+  const box = document.getElementById('ggb-container');
+  const g = window.ggbApplet;
+  if (!box || !g || typeof g.setSize !== 'function') return;
+  const w = box.clientWidth || 640;
+  if (w < 100) return;
+  const minH = w < 560 ? 300 : (w < 900 ? 380 : 420);
+  const h = Math.max(minH, Math.min(720, Math.round(w * 0.62)));
+  try { g.setSize(w, h); } catch (e) {}
+}
+function scheduleFitCanvas() {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(fitCanvas, 180);
+}
+
 /* ═══════════ 渲染当前题目 ═══════════ */
 function renderProblem() {
   const p = PROBLEMS[activeIdx];
@@ -527,11 +711,18 @@ function renderProblem() {
 }
 let renderSeq = 0;
 
-/* 窗口尺寸变化时按新宽度重建当前题目的画布（去抖） */
+/* 窗口尺寸变化时优先调整画布尺寸（保留点的拖动状态；实例未就绪才重建） */
 let resizeTimer = null;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => injectApplet(PROBLEMS[activeIdx]), 300);
+  resizeTimer = setTimeout(() => {
+    const c = document.getElementById('ggb-container');
+    if (window.ggbApplet && c && c.querySelector('applet,canvas,.ggbapplet_wrapper')) {
+      fitCanvas();
+    } else {
+      injectApplet(PROBLEMS[activeIdx]);
+    }
+  }, 250);
 });
 
 renderTabs();

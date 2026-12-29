@@ -1,5 +1,9 @@
 # 常见几何构造模式
 
+> **线型颜色注意（v1.5.0 起执行五色规范）**：本文件示例中的颜色已按新规范归一；新生成 XML 时必须显式为每个可见对象写 `<objColor>` 与 `<lineStyle>`：
+> 原题黑 `(0,0,0)` 实线 / 补全图形蓝 `(0,0,255)` 实线 / 正式辅助线绿 `(0,150,0)` 长虚线 `type="1"` / 轨迹类辅助黄 `(230,170,0)` 长虚线 / 动点与滑块红 `(220,20,20)`。严禁蓝色动点、紫色点、灰色虚线、红色所求线段。
+
+
 ## 基础图形
 
 ### 矩形
@@ -63,7 +67,7 @@
 </command>
 <element type="point" label="E">
     <show object="true" label="true"/>
-    <objColor r="255" g="0" b="0" alpha="0"/>
+    <objColor r="220" g="20" b="20" alpha="0"/>
     <pointSize val="5"/>
 </element>
 ```
@@ -79,7 +83,7 @@
 </command>
 <element type="point" label="E">
     <show object="true" label="true"/>
-    <objColor r="255" g="0" b="0" alpha="0"/>
+    <objColor r="220" g="20" b="20" alpha="0"/>
     <pointSize val="5"/>
 </element>
 ```
@@ -114,7 +118,7 @@
 </command>
 <element type="segment" label="extBF">
     <show object="true" label="false"/>
-    <objColor r="0" g="128" b="0" alpha="0"/>
+    <objColor r="0" g="150" b="0" alpha="0"/>
     <lineStyle thickness="2" type="1"/>
 </element>
 ```
@@ -132,7 +136,7 @@
 </command>
 <element type="point" label="M">
     <show object="true" label="true"/>
-    <objColor r="255" g="0" b="255" alpha="0"/>
+    <objColor r="0" g="150" b="0" alpha="0"/>
     <pointSize val="4"/>
 </element>
 ```
@@ -164,8 +168,8 @@
 </command>
 <element type="segment" label="midline">
     <show object="true" label="false"/>
-    <objColor r="255" g="0" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="1"/>  <!-- 虚线 -->
+    <objColor r="0" g="0" b="0" alpha="0"/>
+    <lineStyle thickness="4" type="0"/>  <!-- 虚线 -->
 </element>
 ```
 
@@ -183,7 +187,7 @@
 </command>
 <element type="point" label="P">
     <show object="true" label="true"/>
-    <objColor r="0" g="0" b="255" alpha="0"/>
+    <objColor r="220" g="20" b="20" alpha="0"/>
     <pointSize val="5"/>
 </element>
 
@@ -208,7 +212,7 @@
 </command>
 <element type="point" label="P">
     <show object="true" label="true"/>
-    <objColor r="0" g="0" b="255" alpha="0"/>
+    <objColor r="220" g="20" b="20" alpha="0"/>
 </element>
 
 <command name="Segment">
@@ -226,7 +230,7 @@
 </command>
 <element type="point" label="M">
     <show object="true" label="true"/>
-    <objColor r="255" g="0" b="255" alpha="0"/>
+    <objColor r="0" g="150" b="0" alpha="0"/>
     <pointSize val="5"/>
     <trace val="true"/>  <!-- 开启轨迹追踪 -->
 </element>
@@ -238,8 +242,8 @@
 </command>
 <element type="segment" label="segMN">
     <show object="true" label="true"/>
-    <objColor r="255" g="0" b="0" alpha="0"/>
-    <lineStyle thickness="3" type="0"/>
+    <objColor r="0" g="0" b="0" alpha="0"/>
+    <lineStyle thickness="4" type="0"/>
     <caption val="MN"/>
 </element>
 ```
@@ -291,7 +295,7 @@
 </command>
 <element type="point" label="H">
     <show object="true" label="true"/>
-    <objColor r="255" g="0" b="255" alpha="0"/>
+    <objColor r="0" g="150" b="0" alpha="0"/>
     <pointSize val="4"/>
 </element>
 ```
@@ -306,7 +310,7 @@
 </command>
 <element type="line" label="bisector">
     <show object="true" label="false"/>
-    <objColor r="0" g="128" b="0" alpha="0"/>
+    <objColor r="0" g="150" b="0" alpha="0"/>
     <lineStyle thickness="2" type="1"/>
 </element>
 
@@ -317,7 +321,7 @@
 </command>
 <element type="point" label="D">
     <show object="true" label="true"/>
-    <objColor r="255" g="0" b="0" alpha="0"/>
+    <objColor r="220" g="20" b="20" alpha="0"/>
 </element>
 ```
 
@@ -382,8 +386,8 @@
 </command>
 <element type="line" label="tangent">
     <show object="true" label="false"/>
-    <objColor r="255" g="0" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="0"/>
+    <objColor r="0" g="0" b="0" alpha="0"/>
+    <lineStyle thickness="4" type="0"/>
 </element>
 ```
 
@@ -399,13 +403,13 @@
 </command>
 <element type="line" label="t1">
     <show object="true" label="false"/>
-    <objColor r="255" g="0" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="0"/>
+    <objColor r="0" g="0" b="0" alpha="0"/>
+    <lineStyle thickness="4" type="0"/>
 </element>
 <element type="line" label="t2">
     <show object="true" label="false"/>
-    <objColor r="255" g="0" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="0"/>
+    <objColor r="0" g="0" b="0" alpha="0"/>
+    <lineStyle thickness="4" type="0"/>
 </element>
 ```
 
@@ -501,11 +505,11 @@
 </command>
 <element type="point" label="A">
     <show object="true" label="true"/>
-    <objColor r="255" g="0" b="0" alpha="0"/>
+    <objColor r="220" g="20" b="20" alpha="0"/>
 </element>
 <element type="point" label="B">
     <show object="true" label="true"/>
-    <objColor r="255" g="0" b="0" alpha="0"/>
+    <objColor r="220" g="20" b="20" alpha="0"/>
 </element>
 ```
 
@@ -584,29 +588,31 @@
     
     <!-- E在BC上（可拖动） -->
     <command name="Point"><input a0="sideBC"/><output a0="E"/></command>
-    <element type="point" label="E"><show object="true" label="true"/><objColor r="255" g="0" b="0" alpha="0"/></element>
+    <element type="point" label="E"><show object="true" label="true"/><objColor r="220" g="20" b="20" alpha="0"/></element>
     
     <!-- P在CD上（可拖动动点） -->
     <command name="Point"><input a0="sideCD"/><output a0="P"/></command>
-    <element type="point" label="P"><show object="true" label="true"/><objColor r="0" g="0" b="255" alpha="0"/></element>
+    <element type="point" label="P"><show object="true" label="true"/><objColor r="220" g="20" b="20" alpha="0"/></element>
     
     <!-- 连线 -->
     <command name="Segment"><input a0="A" a1="E"/><output a0="segAE"/></command>
-    <element type="segment" label="segAE"><show object="true" label="false"/><objColor r="0" g="128" b="0" alpha="0"/></element>
+    <element type="segment" label="segAE"><show object="true" label="false"/><objColor r="0" g="150" b="0" alpha="0"/>    <lineStyle thickness="2" type="1"/>
+</element>
     
     <command name="Segment"><input a0="P" a1="E"/><output a0="segPE"/></command>
-    <element type="segment" label="segPE"><show object="true" label="false"/><objColor r="0" g="128" b="0" alpha="0"/></element>
+    <element type="segment" label="segPE"><show object="true" label="false"/><objColor r="0" g="150" b="0" alpha="0"/>    <lineStyle thickness="2" type="1"/>
+</element>
     
     <!-- 中点（Midpoint工具） -->
     <command name="Midpoint"><input a0="A" a1="E"/><output a0="M"/></command>
-    <element type="point" label="M"><show object="true" label="true"/><objColor r="255" g="0" b="255" alpha="0"/></element>
+    <element type="point" label="M"><show object="true" label="true"/><objColor r="0" g="150" b="0" alpha="0"/></element>
     
     <command name="Midpoint"><input a0="P" a1="E"/><output a0="N"/></command>
-    <element type="point" label="N"><show object="true" label="true"/><objColor r="255" g="0" b="255" alpha="0"/></element>
+    <element type="point" label="N"><show object="true" label="true"/><objColor r="0" g="150" b="0" alpha="0"/></element>
     
-    <!-- MN连线（所求目标 - 红色加粗） -->
+    <!-- MN连线（所求目标 - 黑色加粗 thickness=4） -->
     <command name="Segment"><input a0="M" a1="N"/><output a0="segMN"/></command>
-    <element type="segment" label="segMN"><show object="true" label="true"/><objColor r="255" g="0" b="0" alpha="0"/><lineStyle thickness="4" type="0"/></element>
+    <element type="segment" label="segMN"><show object="true" label="true"/><objColor r="0" g="0" b="0" alpha="0"/><lineStyle thickness="4" type="0"/></element>
 </construction>
 ```
 
@@ -637,7 +643,7 @@
     <element type="point" label="P">
         <coords x="8" y="6" z="1"/>
         <show object="true" label="true"/>
-        <objColor r="0" g="0" b="255" alpha="0"/>
+        <objColor r="220" g="20" b="20" alpha="0"/>
     </element>
     
     <!-- 两条切线 -->
@@ -649,13 +655,13 @@
     </command>
     <element type="line" label="t1">
         <show object="true" label="false"/>
-        <objColor r="255" g="0" b="0" alpha="0"/>
-        <lineStyle thickness="2" type="0"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="4" type="0"/>
     </element>
     <element type="line" label="t2">
         <show object="true" label="false"/>
-        <objColor r="255" g="0" b="0" alpha="0"/>
-        <lineStyle thickness="2" type="0"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="4" type="0"/>
     </element>
     
     <!-- 切点A、B（切线与圆的交点） -->
@@ -682,8 +688,8 @@
     </command>
     <element type="segment" label="radiusOA">
         <show object="true" label="false"/>
-        <objColor r="0" g="128" b="0" alpha="0"/>
-        <lineStyle thickness="1" type="1"/>
+        <objColor r="0" g="150" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="1"/>
     </element>
     
     <command name="Segment">
@@ -692,8 +698,8 @@
     </command>
     <element type="segment" label="radiusOB">
         <show object="true" label="false"/>
-        <objColor r="0" g="128" b="0" alpha="0"/>
-        <lineStyle thickness="1" type="1"/>
+        <objColor r="0" g="150" b="0" alpha="0"/>
+        <lineStyle thickness="2" type="1"/>
     </element>
     
     <!-- 所求角∠APB -->
@@ -756,7 +762,7 @@
     </command>
     <element type="line" label="bisector">
         <show object="true" label="false"/>
-        <objColor r="0" g="128" b="0" alpha="0"/>
+        <objColor r="0" g="150" b="0" alpha="0"/>
         <lineStyle thickness="2" type="1"/>
     </element>
     
@@ -767,7 +773,7 @@
     </command>
     <element type="point" label="D">
         <show object="true" label="true"/>
-        <objColor r="255" g="0" b="0" alpha="0"/>
+        <objColor r="220" g="20" b="20" alpha="0"/>
         <pointSize val="5"/>
     </element>
     
@@ -778,7 +784,7 @@
     </command>
     <element type="segment" label="segAD">
         <show object="true" label="false"/>
-        <objColor r="0" g="128" b="0" alpha="0"/>
+        <objColor r="0" g="150" b="0" alpha="0"/>
         <lineStyle thickness="2" type="1"/>
     </element>
     
@@ -789,8 +795,8 @@
     </command>
     <element type="segment" label="segBD">
         <show object="true" label="false"/>
-        <objColor r="255" g="0" b="0" alpha="0"/>
-        <lineStyle thickness="3" type="0"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="4" type="0"/>
         <caption val="BD"/>
     </element>
     
@@ -800,8 +806,8 @@
     </command>
     <element type="segment" label="segDC">
         <show object="true" label="false"/>
-        <objColor r="255" g="0" b="0" alpha="0"/>
-        <lineStyle thickness="3" type="0"/>
+        <objColor r="0" g="0" b="0" alpha="0"/>
+        <lineStyle thickness="4" type="0"/>
         <caption val="DC"/>
     </element>
 </construction>

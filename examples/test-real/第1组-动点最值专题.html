@@ -91,23 +91,55 @@ button { font-family: inherit; cursor: pointer; }
 }
 [data-theme="dark"] .tab-btn.active { color: var(--accent-text); }
 
-/* ── 主布局 ───────────────────────────── */
+/* ── 主布局：12 列栅格（模块可拖拽换位，自动吸到网格） ── */
 .layout {
-  display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 360px);
-  gap: 16px; padding: 14px 20px 28px; align-items: start;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: row dense; grid-auto-rows: auto;
+  gap: 16px; padding: 14px 20px 28px; align-items: stretch;
 }
-/* iPad 竖屏（768px）及以下：画布与侧栏上下排布 */
+.mod-card { grid-column: span var(--span, 4); min-width: 0; }
 @media (max-width: 1024px) {
-  .layout { grid-template-columns: minmax(0, 1fr); padding: 12px 16px 24px; gap: 14px; }
+  .layout { gap: 12px; padding: 12px 16px 24px; }
+  .layout .mod-card { --span: 6 !important; }
+  .layout #mod-canvas, .layout [data-mod-id="answer"] { --span: 12 !important; }
 }
-/* 手机竖屏 */
-@media (max-width: 480px) {
-  .layout { padding: 10px 12px 20px; gap: 12px; }
+@media (max-width: 640px) {
+  .layout { padding: 10px 12px 20px; gap: 10px; }
+  .layout .mod-card { --span: 12 !important; }
 }
-/* 手机横屏等矮屏：压缩纵向占用 */
 @media (max-height: 500px) and (orientation: landscape) {
   .layout { padding: 8px 12px 16px; gap: 10px; }
 }
+
+/* 拖拽重排 */
+.drag-handle {
+  flex: 0 0 auto; cursor: grab; user-select: none; touch-action: none;
+  color: var(--text-dim); font-size: 15px; line-height: 1;
+  padding: 6px 4px; border-radius: 6px; display: inline-flex; align-items: center;
+}
+.drag-handle:hover { background: var(--accent-soft); color: var(--accent); }
+body.is-dragging, body.is-dragging * { user-select: none !important; cursor: grabbing !important; }
+.mod-card.dragging {
+  opacity: .45; outline: 2px dashed var(--accent); outline-offset: -2px;
+  transition: none;
+}
+.mod-card { transition: box-shadow .15s; }
+.span-btn {
+  flex: 0 0 auto; border: 1px solid transparent; background: none; color: var(--text-dim);
+  border-radius: 6px; font-size: 14px; padding: 3px 6px; line-height: 1;
+}
+.span-btn:hover { border-color: var(--card-border); color: var(--accent); background: var(--accent-soft); }
+.layout-reset-btn {
+  border: 1px solid var(--card-border); background: var(--bg); color: var(--text);
+  border-radius: 999px; padding: 6px 12px; font-size: 13px; flex: 0 0 auto;
+}
+.layout-reset-btn:hover { border-color: var(--accent); }
+@media (max-width: 640px) { .layout-reset-btn .reset-word { display: none; } }
+.canvas-bar {
+  display: flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border-bottom: 1px solid var(--card-border); background: var(--card);
+}
+.canvas-bar-tip { font-size: 12px; color: var(--text-dim); flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* ── GeoGebra 画布与加载遮罩 ───────────── */
 .applet-card {
@@ -152,12 +184,16 @@ button { font-family: inherit; cursor: pointer; }
   background: var(--card); border: 1px solid var(--card-border);
   border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
 }
-.panel-head {
-  width: 100%; display: flex; align-items: center; gap: 8px;
-  padding: 12px 16px; border: none; background: none;
-  color: var(--text); font-size: 14px; font-weight: 700; text-align: left;
+ .panel-head {
+  display: flex; align-items: center; gap: 4px;
+  padding: 8px 12px; color: var(--text);
 }
-.panel-head .chev { margin-left: auto; transition: transform .2s; color: var(--text-dim); }
+.panel-toggle {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+  border: none; background: none; color: var(--text);
+  font-size: 14px; font-weight: 700; text-align: left; padding: 4px 0;
+}
+.panel-head .chev { margin-left: auto; transition: transform .2s; color: var(--text-dim); font-weight: 400; }
 .panel.closed .panel-head .chev { transform: rotate(-90deg); }
 .panel-body { padding: 0 16px 14px; font-size: 14px; }
 .panel.closed .panel-body { display: none; }
@@ -244,13 +280,19 @@ button { font-family: inherit; cursor: pointer; }
 
 <header class="site-header">
   <h1 id="page-title">真题互动测试 第1组：动点最值</h1>
+  <button class="layout-reset-btn" id="layout-reset" title="恢复默认模块排列">⟲<span class="reset-word"> 复位布局</span></button>
   <button class="theme-btn" id="theme-toggle" aria-label="切换主题">🌙 深色</button>
 </header>
 
 <nav class="tab-bar" id="tab-bar"></nav>
 
-<main class="layout">
-  <section class="applet-card">
+<main class="layout" id="layout">
+  <section class="applet-card mod-card" id="mod-canvas" data-mod-id="canvas">
+    <div class="canvas-bar">
+      <span class="drag-handle" title="按住拖动图区换位（自动吸到网格）">⠿</span>
+      <span class="canvas-bar-tip">图形演示 · 拖动 ⠿ 可与解答/提示并排对照</span>
+      <button class="span-btn" data-span-for="canvas" title="切换图区宽度">⇄</button>
+    </div>
     <div class="applet-box" id="ggb-container"></div>
     <div class="loading-overlay" id="loading-overlay">
       <div class="spinner" id="spinner"></div>
@@ -262,14 +304,13 @@ button { font-family: inherit; cursor: pointer; }
     </div>
   </section>
 
-  <aside class="side-panel" id="side-panel"></aside>
 </main>
 
 <footer class="footer">由 math-photo-to-geogebra 生成 · GeoGebra 引擎 © International GeoGebra Institute</footer>
 
 <script>
 /* ═══════════ 数据（由打包脚本注入） ═══════════ */
-const PROBLEMS = [{"tab_title": "第1题 丰台·15", "title": "垂直平分线上的动点与周长最值", "problem_text": "在△ABC中，AB=AC，BC=6，△ABC的面积为27，线段AB的垂直平分线分别交AB，AC于点E，F，若点D为BC的中点，点G为直线EF上的动点，则△BDG的周长的最小值为______．（2026 丰台初二期末）", "difficulty": {"knowledge": {"stars": 4, "reason": "等腰三角形三线合一、垂直平分线性质、面积公式、两点间线段最短"}, "comprehension": {"stars": 4, "reason": "需从「垂直平分线」读出 GA=GB 的转化信号，并识别动点最值模型"}, "synthesis": {"stars": 4, "reason": "转化—求高—折线化直三步串联，链条中等长度"}}, "answer": "连接 AD、AG。\n∵AB=AC，D 为 BC 中点，∴AD⊥BC，BD=½BC=3。\n由 S△ABC=27=½×BC×AD=3·AD，得 AD=9。\n∵G 在 AB 的垂直平分线 EF 上，∴GA=GB。\n∴△BDG 周长 = BD+BG+GD = 3+GA+GD ≥ 3+AD = 12（两点之间线段最短），\n当 G 位于 AD 与 EF 的交点 O 处时取等号。\n∴△BDG 周长的最小值为 12。", "socratic": [{"question": "拖动点 G，△BDG 周长的三条边 BD、BG、GD 中，哪一条的长度始终不变？", "hint": "D 是 BC 的中点，BC=6。"}, {"question": "BG 和 GD 都在变。点 G 在 AB 的垂直平分线上——这个条件能让 BG 转化成哪条线段？", "hint": "垂直平分线上的点到线段两端点的距离相等。"}, {"question": "转化后周长 = 3 + GA + GD。观察图中 G、A、D 三点的位置关系：GA+GD 什么时候最小？", "hint": "两点之间，线段最短——想象 G 恰好落在线段 AD 上。"}, {"question": "GA+GD 最小就等于 AD。AD 的长度能从题目哪个条件求出来？", "hint": "△ABC 的面积是 27，底 BC=6，高 AD 是多少？"}, {"question": "那么周长的最小值是多少？此时 G 在什么位置？", "hint": "G 是 AD 与 EF 的交点 O。"}], "curriculum": ["线段垂直平分线的性质（2022 版课标·图形的性质）", "等腰三角形三线合一、三角形面积公式", "两点之间线段最短——几何最值的转化思想（推理能力）"], "ggbBase64": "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"}, {"tab_title": "第2题 北师大附中·8", "title": "120°等腰三角形中的双动点最值", "problem_text": "如图，在△ABC中，BA=BC，∠ABC=120°，P，Q分别是边AC，BC上的两个动点，连接BP，PQ．若当BP与PQ的和最小时，PQ的长为1，则AC的长为（ ）A．3　B．4　C．6　D．8（2026 北师大附中初二期末）", "difficulty": {"knowledge": {"stars": 5, "reason": "轴对称转化、120°等腰三角形的边角关系、垂线段最短、解三角形"}, "comprehension": {"stars": 4, "reason": "双动点「和最小时 PQ=1」是反推边长的条件，表述抽象"}, "synthesis": {"stars": 5, "reason": "对称转化+特殊角计算+比例关系，接近压轴题的综合度"}}, "answer": "作 B 关于 AC 的对称点 B′，则 BP=B′P，BP+PQ=B′P+PQ。\n当 B′、P、Q 共线且 B′Q⊥BC 时，B′P+PQ 最小，等于 B′ 到 BC 的距离。\n设 BA=BC=a。由 BA=BC、∠ABC=120° 得 ∠BCA=30°；对称保持角度，∠B′CA=30°，\n故 ∠BCB′=60°，且 CB′=CB=a。\n∴B′ 到 BC 的距离 = a·sin60° = (√3/2)a，即 BP+PQ 的最小值为 (√3/2)a。\n此时垂线段 B′Q 被 AC 截于 P，可算得 PQ = (√3/6)a，由 PQ=1 得 a=2√3。\n∴AC = √3·a = 6，选 C。", "socratic": [{"question": "P 在 AC 上动、Q 在 BC 上动。先把 Q 固定不动：对固定的 Q，要让 BP+PQ 最小，关键在 BP——有什么办法把「B 到 AC 上一点的距离」转化掉？", "hint": "作 B 关于 AC 的对称点 B′，则 BP=B′P。"}, {"question": "转化后 BP+PQ = B′P+PQ，相当于从 B′ 经 P 折到 Q。P、Q 怎么取时这条折线最短？", "hint": "折线何时变直线？且 Q 在 BC 上，B′ 到 BC 的最短距离是什么？"}, {"question": "最小值就是 B′ 到直线 BC 的距离。设 BA=BC=a：∠BCB′ 是多少度？这个距离用 a 怎么表示？", "hint": "对称保持角度：∠BCA=∠B′CA=30°，所以 ∠BCB′=60°。"}, {"question": "取到最小值时 PQ=1。观察图中此时垂线段 B′Q 被 AC 截成 B′P 与 PQ 两段，它们的比是多少？", "hint": "在含 30°、60° 角的直角三角形里算一算 B′P 与 PQ 各占 B′Q 的几分之几。"}, {"question": "由 PQ=1 求出 a 之后，AC 是 a 的几倍？", "hint": "顶角 120° 的等腰三角形，底边 = 腰 × √3。"}], "curriculum": ["含 30° 角的直角三角形性质、等腰三角形性质", "轴对称转化求线段和的最值（几何直观）", "推理能力：由最值条件反推边长的逆向思维"], "ggbBase64": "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"}, {"tab_title": "第3题 丰台·8", "title": "关于第一象限角平分线的对称与交点判断", "problem_text": "在平面直角坐标系xOy中，点A，B分别是x轴，y轴正半轴上的动点，直线l平分第一象限，点A，B关于直线l的对称点为A′，B′，连接AB，A′B′，线段AB与A′B′的交点为M，给出如下结论：①点M必在直线l上；②△BAM≌△B′A′M；③点P是直线l上一动点，必有PA+PB>MA+MB；④线段AA′的长度一定小于线段BB′的长度．以上结论正确的是（ ）A．①②　B．③④　C．①②③　D．①②④（2026 丰台初二期末）", "difficulty": {"knowledge": {"stars": 4, "reason": "轴对称性质、全等判定 SSS、线段和的最值、点到直线距离"}, "comprehension": {"stars": 3, "reason": "四个结论需逐一验证，题干结构清晰"}, "synthesis": {"stars": 4, "reason": "③需构造反例（取等情形），④需量化比较，思维要求较高"}}, "answer": "①正确：A 与 A′、B 与 B′ 都关于 l 对称，故 AB 与 A′B′ 互为镜像，交点 M 必在对称轴 l 上。\n②正确：由对称得 AM=A′M，BM=B′M，AB=A′B′，SSS 得 △BAM≌△B′A′M。\n③错误：M 在线段 AB 上，故 MA+MB=AB。对 l 上任一点 P 有 PA=PA′，所以 PA+PB=PA′+PB≥A′B=AB=MA+MB；当 P 与 M 重合时取等号，「必有严格大于」不成立。\n④错误：AA′=√2·OA，BB′=√2·OB，长短取决于 OA 与 OB；当 OA>OB 时 AA′>BB′。\n故选 A（①②）。\n注：当 OA=OB 时 AB∥A′B′，M 不存在（退化情形），拖动时请避开 OA=OB。", "socratic": [{"question": "先拖动 A 或 B，盯住交点 M：它的轨迹始终落在哪条线上？为什么会这样？", "hint": "AB 与 A′B′ 关于直线 l 是什么关系？两条互为镜像的线段的交点在哪里？"}, {"question": "由「M 在 l 上」出发，要证 △BAM≌△B′A′M，三组对边分别从哪个性质得到？", "hint": "对称保持距离：AM 与 A′M、BM 与 B′M、AB 与 A′B′。"}, {"question": "③说「必有 PA+PB>MA+MB」。先算 MA+MB 等于什么？再想想：P 取在 l 上哪个特殊位置时，PA+PB 恰好等于它？", "hint": "M 在线段 AB 上；P 与 M 重合时 PA+PB=？「必有大于」允许取等吗？"}, {"question": "④比较 AA′ 与 BB′：A 到 l 的距离由 OA 怎么表示？把 A 拖远一点、B 拖近一点，看 AA′ 与 BB′ 谁更长。", "hint": "对应点间距 = 2×点到对称轴的距离，而 A 到 l 的距离 = OA·sin45°。"}], "curriculum": ["直角坐标系与一次函数图象（2022 版课标·函数）", "关于直线 y=x 对称的点的坐标规律", "命题判断与推理：全等、线段和比较（推理能力）"], "ggbBase64": "UEsDBBQAAAAIAB15g10UuGjHMAUAALoUAAAMAAAAZ2VvZ2VicmEueG1szVjdU9tGEH/nr7jqoW5naixTnGGmNhmpL+1MKJ1x0wl9k+3DVitLriQTO09OCsFQEpimEDCkHykttKGYlDQFQ8L/QqwPnvgXutLJn1jGGGhhPNah273b/e3u7/YcvJ5JCmgMywoviSHK30tTCItRKcaL8RCVVke9A9T1wZ5gHEtxHJE5NCrJSU4NUQFLsqp3rZfuHeijrXdcKhWiogKnKHyUAk2cjgp8jOfEz3l8e7AHwV9wDIafpJMRLCN7KMHOlM+ZjEqSHAtnFRUnUeYLLMPkNVg3S4b9AzBWopyAYRyA17VxZQE8FsaqCg4oiMtgJUSpchpTKC7zMWdckYzEP5QESUZyiOoLwGJx5xkhTxAL+prsB/NEBRaJquA4UnnV2ry8s6XNbg0c7xe0ie1y6aGxsVHeyZnPfz5amjPXvtN2t7X8faN0YBTGteKusbYFMKXVhAT7ApgJbyohqZIXPhWYKRTjVFgYACSWvuX1Iu3JnP7TpPnqRXlnGlbSV6aM+Rnzn6L2ehx2zrzJ3c0imNX//EV7MA0DkDmaPzgqzJmPZ2FzffPv4/288axo3NslL7XlkrZZON6fQl5vBTsBJ7GoIjWbgu1TEi+qFBK4CBZC1DBNESlbUklIt5EU+RJHIRtGOUHBVUHyn69OeJTP4Bga44TGANTiraBMiLKibH/fqc8Hn2NTBxbewmLskm30n9vIkcs3ktjoP8XIqJRMcmIMiVwSjAzjuDVHDQZ5MZVWEUfbEUec38HVNxiU0mplKgV5O3zLeulz1mnpuuKsWvHIUevC/e6tH3GxfqQ760fOaX1dQU+vQy0ixqrehsqFAodSNR89Maf+Ot6f0WaL+rcLIN1Qqo0AfGrnWJ1lNRyqoapN1kHB1ExsB0VjDjOuGBCudcROpChIVRmXtvmWrrIt4oRUgrPe1GvY+4b5O5gkfcAl4/tPqcoToLMAevayQR9xA53tBnT2qoFOaOb9DkA3ll/ACYQEAN3tbISlMp2dQzcvm+IJe56FPG/wIm7JPTebiEcAwRun8o4lVXWDqHQU+pMe18feHyDRt58R59ky/taWYTUrYKQm+OhXIlYUGxBiHd021IwHGhHWA5FmrAEiHRESULX5scrPpaCGeFmW5AYkGQJkFbh66vKcimQTbXkuuITcAGwqoP7OsqiF96y79+xZvWevkPd1+cKi8s5DSBsrZ/La5g/ABUC5wMDl0qqVKkNW17p3YLPyVHUTRDraw/zvZGBObmurBeSHxf4gihaHP5g3Xz/SJqHNndImgMmXa/r69ro+PgtpOsyEhuE0yHOhCGygP34JJh3mfyUGzQwh/WVeW31+mPsePubBkr5YPHq6aCxv6isbZumZ1WTnctrMgv7NhPbqqVtit+pPnMxmm+IKTQfDnrk1IVoXwBKdBLglP/S144dOIfE4mHhagZLqDpXURcBSuR/+B8B8LKpwrwYDG6AhAbbRqYFRh9DQGdlg6MLIoHKedEgHgfZ0QM4P1oOMu1tQ83CDNZcKNifkyfEBB4qxvQftmbl2H+quTXvWpuiY5gTj0hmGOXuCOWr//+lcTbJzXPdYl+IDJ9kuis9Ru+LY1FJPn50zVkv6wiQwu1tKfYYzLg3/21+nJfUDcmUglwj7bmclMxwj5to9rfgjgtNksajN/abn9rSV9UpXDGfWNFFv8MVZGyLyDt3b9x7yw/e7bjcKFQz7yKrvji4WlnStxCuqFxEp2okU7USKdovUqFRPCv6+VqGxnKj92mb9Glf5gWyw519QSwECFAMUAAAACAAdeYNdFLhoxzAFAAC6FAAADAAAAAAAAAAAAAAAgAEAAAAAZ2VvZ2VicmEueG1sUEsFBgAAAAABAAEAOgAAAFoFAAAAAA=="}];
+const PROBLEMS = [{"tab_title": "第1题 丰台·15", "title": "垂直平分线上的动点与周长最值", "problem_text": "在△ABC中，AB=AC，BC=6，△ABC的面积为27，线段AB的垂直平分线分别交AB，AC于点E，F，若点D为BC的中点，点G为直线EF上的动点，则△BDG的周长的最小值为______．（2026 丰台初二期末）", "difficulty": {"knowledge": {"stars": 4, "reason": "等腰三角形三线合一、垂直平分线性质、面积公式、两点间线段最短"}, "comprehension": {"stars": 4, "reason": "需从「垂直平分线」读出 GA=GB 的转化信号，并识别动点最值模型"}, "synthesis": {"stars": 4, "reason": "转化—求高—折线化直三步串联，链条中等长度"}}, "answer": "连接 AD、AG。\n∵AB=AC，D 为 BC 中点，∴AD⊥BC，BD=½BC=3。\n由 S△ABC=27=½×BC×AD=3·AD，得 AD=9。\n∵G 在 AB 的垂直平分线 EF 上，∴GA=GB。\n∴△BDG 周长 = BD+BG+GD = 3+GA+GD ≥ 3+AD = 12（两点之间线段最短），\n当 G 位于 AD 与 EF 的交点 O 处时取等号。\n∴△BDG 周长的最小值为 12。", "socratic": [{"question": "拖动点 G，△BDG 周长的三条边 BD、BG、GD 中，哪一条的长度始终不变？", "hint": "D 是 BC 的中点，BC=6。"}, {"question": "BG 和 GD 都在变。点 G 在 AB 的垂直平分线上——这个条件能让 BG 转化成哪条线段？", "hint": "垂直平分线上的点到线段两端点的距离相等。"}, {"question": "转化后周长 = 3 + GA + GD。观察图中 G、A、D 三点的位置关系：GA+GD 什么时候最小？", "hint": "两点之间，线段最短——想象 G 恰好落在线段 AD 上。"}, {"question": "GA+GD 最小就等于 AD。AD 的长度能从题目哪个条件求出来？", "hint": "△ABC 的面积是 27，底 BC=6，高 AD 是多少？"}, {"question": "那么周长的最小值是多少？此时 G 在什么位置？", "hint": "G 是 AD 与 EF 的交点 O。"}], "curriculum": ["线段垂直平分线的性质（2022 版课标·图形的性质）", "等腰三角形三线合一、三角形面积公式", "两点之间线段最短——几何最值的转化思想（推理能力）"], "ggbBase64": "UEsDBBQAAAAIAE+NnV04vBvchAQAAKYcAAAMAAAAZ2VvZ2VicmEueG1s5VnBbttGEL37KxY81C1aUSQlOTYqOpBsR+khiQEVPfRGkStpW4pkyaUj5RQYRZA4RYMckgBJ0QK9NLcaTVDYhgr/SyFZ6cm/0CGXkiXKoUiTbeNUEMBdcjg78+bNzi63fLXb0dEOth1iGvKyyAvLCBuqqRGjJS+7tJlbXb66vlRuYbOFG7aCmqbdUajMlXiBm7zHrfACvyoJ3j3FsmRO1RXHISq3voTgV8auqhONKMYXBN9m9/z7O9C96XYa2EZ+05Q5kUP5KQnVNG2t3nMo7qDul9gGiUIBRumxdmkF2o6q6BjaJbg91Z5Wg3fqmFLwyUFKFzsy11R0B3OoZRNt0pl+odHaMHXTRrbMSZ6yVnBtBNdAtpw/xzUw2nCo7aoUsEGUUM+iwcH+8NG+WDrtPx/+uDt68Xp4+Gp4/97o6HhwsDd6/u1w7+Vo93Bw8P3w8cu/nhyf/HB3eLcPaLq0bYIRgHk7Z7VNaubgP44GhzSFgnJu2lUdd7BBEe1Z8MQyiUE5pCsNrMtcZUrQF3ba5m1kNr7CKoQUTMYTUdbJh+RBdIKL4KMi+Jh4cdettuK3wi/5NtTJHYx2FNBcmJdoki7W2NPzx/Vp4KCur78nc2scujPHlXzgekwwqpcfjFzBR0PIAI2Ny49GMjBUs9NRDA0ZSgfAqOOW9zwMAjEslyJF8FIHKaJHmnnHXToWcoiGK9XQ0MFAb42DEww9hjdQEjsc87PXxeOhEwPXaU/HiLaJ+rWBHcfHlVkqZA1qlYG6sRDU6kYGoFYTcPwSg1qJC2olC1Ar7wWoN4jGpsN0VN1MCOjsFLz57k3B2dFxMxI4xe1WkoIXZiPTkT0ZxdJF6SiN6Zi0Gi2mY6xytJWKjluXkY7b2LawoRHV1RW7Shyw1bRTwtggzta1hFB6fJjAwxS8B9PkZwaFHR9Y/HZEA7A8VM+pMWFok8I6y9AEmP6XDI1yYVuM9CGgQjQxkmwYJH6lsFqU/JVykV+9sla8ksHmYVv6V72QeAnsZsv9Ai8VSkLc/WDC2gXR8ZkM/kWx2ILNeS1l9WI60qAYY3KMrinzboQdTerkLEui3UuYrpLEElZiGSslSdlSZIqIvCSWikKQIkWhJBYuxK4Yk2Ww7PEoNl9kwuDfSgX+reznylgLo396eRmsy6N5C8lWTZugTEeWRTwRhaMXmJlvImtxVu0ASS3tqp3p+J/BWlkIayUDWBN87X23NkOzrhluB9tEPauU0Mu8UOKuZYOZ3gf76WEQ3A9SH32MfK7CNTSJzXLgc9yNIMAH37gm/fTPp6+qmzXEPvUjGVU9rf4QoF9GTAh6zIYwvIE24NGHuQIvfoJEgZc+iqQUBaO2w8oWs8p77awsjHVkmqzB4UoMVjXN6UIiFhPmZpy4nDx86p3DHP385sFvo91DVDvt3x+9eD06OkZb19DgYO+0/+C0/92bX3aHv/7Eojf448nJs9+945r9R0xJjICt8SuL43XdL9/p4nX9nAVfqniJQjAPCCxi/jV2zKSomHnunZ2brS+V8+NjrvW/AVBLAQIUAxQAAAAIAE+NnV04vBvchAQAAKYcAAAMAAAAAAAAAAAAAACAAQAAAABnZW9nZWJyYS54bWxQSwUGAAAAAAEAAQA6AAAArgQAAAAA"}, {"tab_title": "第2题 北师大附中·8", "title": "120°等腰三角形中的双动点最值", "problem_text": "如图，在△ABC中，BA=BC，∠ABC=120°，P，Q分别是边AC，BC上的两个动点，连接BP，PQ．若当BP与PQ的和最小时，PQ的长为1，则AC的长为（ ）A．3　B．4　C．6　D．8（2026 北师大附中初二期末）", "difficulty": {"knowledge": {"stars": 5, "reason": "轴对称转化、120°等腰三角形的边角关系、垂线段最短、解三角形"}, "comprehension": {"stars": 4, "reason": "双动点「和最小时 PQ=1」是反推边长的条件，表述抽象"}, "synthesis": {"stars": 5, "reason": "对称转化+特殊角计算+比例关系，接近压轴题的综合度"}}, "answer": "作 B 关于 AC 的对称点 B′，则 BP=B′P，BP+PQ=B′P+PQ。\n当 B′、P、Q 共线且 B′Q⊥BC 时，B′P+PQ 最小，等于 B′ 到 BC 的距离。\n设 BA=BC=a。由 BA=BC、∠ABC=120° 得 ∠BCA=30°；对称保持角度，∠B′CA=30°，\n故 ∠BCB′=60°，且 CB′=CB=a。\n∴B′ 到 BC 的距离 = a·sin60° = (√3/2)a，即 BP+PQ 的最小值为 (√3/2)a。\n此时垂线段 B′Q 被 AC 截于 P，可算得 PQ = (√3/6)a，由 PQ=1 得 a=2√3。\n∴AC = √3·a = 6，选 C。", "socratic": [{"question": "P 在 AC 上动、Q 在 BC 上动。先把 Q 固定不动：对固定的 Q，要让 BP+PQ 最小，关键在 BP——有什么办法把「B 到 AC 上一点的距离」转化掉？", "hint": "作 B 关于 AC 的对称点 B′，则 BP=B′P。"}, {"question": "转化后 BP+PQ = B′P+PQ，相当于从 B′ 经 P 折到 Q。P、Q 怎么取时这条折线最短？", "hint": "折线何时变直线？且 Q 在 BC 上，B′ 到 BC 的最短距离是什么？"}, {"question": "最小值就是 B′ 到直线 BC 的距离。设 BA=BC=a：∠BCB′ 是多少度？这个距离用 a 怎么表示？", "hint": "对称保持角度：∠BCA=∠B′CA=30°，所以 ∠BCB′=60°。"}, {"question": "取到最小值时 PQ=1。观察图中此时垂线段 B′Q 被 AC 截成 B′P 与 PQ 两段，它们的比是多少？", "hint": "在含 30°、60° 角的直角三角形里算一算 B′P 与 PQ 各占 B′Q 的几分之几。"}, {"question": "由 PQ=1 求出 a 之后，AC 是 a 的几倍？", "hint": "顶角 120° 的等腰三角形，底边 = 腰 × √3。"}], "curriculum": ["含 30° 角的直角三角形性质、等腰三角形性质", "轴对称转化求线段和的最值（几何直观）", "推理能力：由最值条件反推边长的逆向思维"], "ggbBase64": "UEsDBBQAAAAIAE+NnV067/D4DgQAANEZAAAMAAAAZ2VvZ2VicmEueG1s3ZlPb9s2FMDv+RSEDvWGNrKsRJmDWSmsXDpgG2S42GE3WqJtrpKoUVRq95QVO+xPgJ7WYkWBAcOA7lJ02KFoh+zTrM7aU7/CSIl2HNmxpUoF5gZGREmPj3y/9x6fSbeuj3wPHCEaYRKYtYaq1QAKHOLiYGDWYtbfbtauH2y1BogMUI9C0CfUh8xUDFVTZv2UPVVTm7omnsEwNBXHg1GEHeVgC/C/FoodD7sYBl9gdDt9ljw/4refx34PUZA0iak0FFCfk3AIoW53HDHkg9GXiHKJfT7IOG3uaLwdOdBDfAri8Vx7Xgs66iLGuEkRgCMUmUofehFSwIBid3Yz36E3OCQeoYCaim4YXFBee/IqZVv1JZbxOQcRo7HDOBrAMBMzmpw8mDz/bvLb49c/f/vy+ZPmm9OHk3snkx9+//fuC2DZV+0OOHt0PDk+5QBjNiR8YI55uB0OCSPb/DN1gAJcyLhCZd48D/koYICNQ/4mJDhgCvBgD3mm0p4TTISjIbkNSO8r5HAv8mmimWh6U8/Ic9EZCy0hoSUchKu9cAiTVrZTMocuvoPAEeSadxYl+niE3PTt8nETz0dglOgfJ//vLIRHXZqeE4a1+TB2EhgN9aMdXTO0ZgVQDjcfyl6hCHGI78PABQH0OYwuGoj3WQg4CGMGoCYyCMCGiJ1Fw2M2FYqwi9pWZmg50KV+iOTQU7xSSW53LC5cb+8PDweoy8YeAmyInVsBiqLEK+lMtaqhWinUw7VQrcMKoFoFYnyDobbzQm1XAbX9XkD9lGsrSVRMqDBR0WmGR2pYhVMSvJTneks/w5QSujYll1iTNdiqFTQ2U4Vr1VechlG25lS3qGXwZOnBeGRZYckElEqqT8BcIJemoD5NwaIV2EY0RIGLndiDdHU+CrQC8ZLKkMUccq1FC/KFpEwVvBeEPwkY36nxOV9OVuLKCbeTXWaLrQC8+0auAMU5rllJ7XIc7Q3laCdWXMowD7hy3KrEpuspOD3lphcBZyxKnO9qdkvsanIQXpfi5TJ8MwirRspYbe7tabqx+252kHI9sFfy5hXeKhrVC1/LEx1VlqxC6FcXrcq3O3aKtbMOq100lJdgtQsE9P8N60XjgthHFDvnxsW+tca6t9l7oFFI+UTFEejFgQB/IyMVXAVL3HMxCm6i0YoQuPJ1TNjHiSa7A0yQ3gu9crAsS9mVh80H25q6fw3o6v6HKwOI8Ql0Y79gCIle5yucVFFpBMlj6RzFuk/mF8TGbsE8zOOBsx/vi7Psv3599f2f4kTb/uf4m86b05NXj+9Onv4iD7hf/v3T2YNn4pj7j3tpt1z+Mdb750ZSeso56MaSglnKQw1NfqHSUh8l19xe0ld5SZh3/hvDwVarPv154OA/UEsBAhQDFAAAAAgAT42dXTrv8PgOBAAA0RkAAAwAAAAAAAAAAAAAAIABAAAAAGdlb2dlYnJhLnhtbFBLBQYAAAAAAQABADoAAAA4BAAAAAA="}, {"tab_title": "第3题 丰台·8", "title": "关于第一象限角平分线的对称与交点判断", "problem_text": "在平面直角坐标系xOy中，点A，B分别是x轴，y轴正半轴上的动点，直线l平分第一象限，点A，B关于直线l的对称点为A′，B′，连接AB，A′B′，线段AB与A′B′的交点为M，给出如下结论：①点M必在直线l上；②△BAM≌△B′A′M；③点P是直线l上一动点，必有PA+PB>MA+MB；④线段AA′的长度一定小于线段BB′的长度．以上结论正确的是（ ）A．①②　B．③④　C．①②③　D．①②④（2026 丰台初二期末）", "difficulty": {"knowledge": {"stars": 4, "reason": "轴对称性质、全等判定 SSS、线段和的最值、点到直线距离"}, "comprehension": {"stars": 3, "reason": "四个结论需逐一验证，题干结构清晰"}, "synthesis": {"stars": 4, "reason": "③需构造反例（取等情形），④需量化比较，思维要求较高"}}, "answer": "①正确：A 与 A′、B 与 B′ 都关于 l 对称，故 AB 与 A′B′ 互为镜像，交点 M 必在对称轴 l 上。\n②正确：由对称得 AM=A′M，BM=B′M，AB=A′B′，SSS 得 △BAM≌△B′A′M。\n③错误：M 在线段 AB 上，故 MA+MB=AB。对 l 上任一点 P 有 PA=PA′，所以 PA+PB=PA′+PB≥A′B=AB=MA+MB；当 P 与 M 重合时取等号，「必有严格大于」不成立。\n④错误：AA′=√2·OA，BB′=√2·OB，长短取决于 OA 与 OB；当 OA>OB 时 AA′>BB′。\n故选 A（①②）。\n注：当 OA=OB 时 AB∥A′B′，M 不存在（退化情形），拖动时请避开 OA=OB。", "socratic": [{"question": "先拖动 A 或 B，盯住交点 M：它的轨迹始终落在哪条线上？为什么会这样？", "hint": "AB 与 A′B′ 关于直线 l 是什么关系？两条互为镜像的线段的交点在哪里？"}, {"question": "由「M 在 l 上」出发，要证 △BAM≌△B′A′M，三组对边分别从哪个性质得到？", "hint": "对称保持距离：AM 与 A′M、BM 与 B′M、AB 与 A′B′。"}, {"question": "③说「必有 PA+PB>MA+MB」。先算 MA+MB 等于什么？再想想：P 取在 l 上哪个特殊位置时，PA+PB 恰好等于它？", "hint": "M 在线段 AB 上；P 与 M 重合时 PA+PB=？「必有大于」允许取等吗？"}, {"question": "④比较 AA′ 与 BB′：A 到 l 的距离由 OA 怎么表示？把 A 拖远一点、B 拖近一点，看 AA′ 与 BB′ 谁更长。", "hint": "对应点间距 = 2×点到对称轴的距离，而 A 到 l 的距离 = OA·sin45°。"}], "curriculum": ["直角坐标系与一次函数图象（2022 版课标·函数）", "关于直线 y=x 对称的点的坐标规律", "命题判断与推理：全等、线段和比较（推理能力）"], "ggbBase64": "UEsDBBQAAAAIAE+NnV2rLkDXrAMAAIwVAAAMAAAAZ2VvZ2VicmEueG1s3ZhLb9NAEMfv/RQrHwhINLFDU1UiTmVzAYkCUgA13DbOJjE4XmOv27SnUgHiJag4IChICA60h0otj0NbkPgw1E048RVYezdtcBMnIaYSqap448zOzvzmP5NHdrpeM8Acsh0dm3JCSooJgEwNl3SzIidcUh6fSkznxrIVhCuoaENQxnYNElnIJEXhYJ8wmRSTU2nRvwctSxY0AzqOrgm5MUD/ssjVDL2kQ/O6jubZveD+HH16ya0VkQ2CJZYFSQCpNgsNY7uUX3AIqoH6DWRTi0l6yAJbTkzRtaNBA9F1ht5uW7d7QXN5RAhNyQGwjhxZILaLBFCx9VJr3W5erJzDBraBLQvpDHVV4dciv3LbbKpDXjRi06EuNULBAKITP5697S3v2dbUr2+r3r3Pe7tPGxsbe9tLzY/vfr5aaa4993Y+ew/uN3a/N1bveps7jbUtitElVUwDoLCr41YVEzxO/1tlEEAJEupYaE/SQDVkEkAWLPqKhXWTCMCARWTIwmWxzTKwdqp4HuDiTaTRYpah4aADY/4sFdpR1uuoBOag0QHZYa0cUJcFv0LB4+KRgqZ4mH0GPovM0rGGLsUXe+G4Y2ehS/3GruFaDZolYMIajT2PKv7r4YB103IJgGKgIQAlXpIjUWCXtAwtKtnLs6Hj+WFd0Tn8+BYN7mQYfDHmXOgr50IcORf+cc5XAo12zbhD8cK5KgOm+WdXKJH5MYlz0856p6aH4zktsvEssunsl8uwqjDohfDGII68vohYN2WiWmlioCkwOOFCJGF1KMLqf0GYDaszMczZa8f7BsGG7F8p46Juot7D5lqkNgzq4+KA+vD3HCBgDvqWSBdi7RphCmECidSHf3SeLBgIkKqu3TKR4wQSYFGKA9Kc0W0b2915KgznUWBhpEpiuImWiLPh+oYZarYzMdNT+6WnDkdP/S/p9fzkwMWnRqKjHwCUQWd9+EMD8zEC7dwbaYIzTfSGasVB1RoFrBdMQr+l04i7g+Uy9Nl2gBfmOzNUu8+Mcrcr0cqEbl1RhlUmdxK/MqXM32oz3dJm7N851b46niJRh+547mQkuF5F9QioJ267mJzdf/zCe7Te2H3ffPipsbwDlB9Ld9Rf354015a9zbdgBuy/3PRWPuwvffXerDdef2nsfgcG2Nt+xLYfTYEfQMt1UkymTwOJPp6KrBuhYZ4PhsNAlfO3HQ6Jlo84CyeJvHQiK11w7V68Mm4fLlI6qlp+eoc/EObGsqnWb3q531BLAQIUAxQAAAAIAE+NnV2rLkDXrAMAAIwVAAAMAAAAAAAAAAAAAACAAQAAAABnZW9nZWJyYS54bWxQSwUGAAAAAAEAAQA6AAAA1gMAAAAA"}];
 
 /* ═══════════ 主题切换 ═══════════ */
 (function initTheme() {
@@ -378,17 +419,22 @@ function injectApplet(problem) {
   });
 }
 
-/* ═══════════ 侧栏渲染 ═══════════ */
-function panelShell(icon, title, bodyHtml, closed) {
-  return '<section class="panel' + (closed ? ' closed' : '') + '">' +
-    '<button class="panel-head" onclick="this.parentNode.classList.toggle(\'closed\')">' +
+/* ═══════════ 模块面板渲染（全部可直接放进主栅格拖拽） ═══════════ */
+function panelShell(icon, title, bodyHtml, closed, modId) {
+  return '<section class="panel mod-card' + (closed ? ' closed' : '') + '" data-mod-id="' + modId + '">' +
+    '<div class="panel-head">' +
+    '<span class="drag-handle" title="按住拖动模块换位（自动吸到网格）">⠿</span>' +
+    '<button class="panel-toggle" onclick="this.closest(\'.panel\').classList.toggle(\'closed\')">' +
     '<span>' + icon + '</span><span>' + esc(title) + '</span>' +
     '<span class="chev">▾</span></button>' +
-    '<div class="panel-body">' + bodyHtml + '</div></section>';
+    '<button class="span-btn" data-span-for="' + modId + '" title="切换模块宽度（吸到网格）">⇄</button>' +
+    '</div><div class="panel-body">' + bodyHtml + '</div></section>';
 }
 
 function renderSidePanel(p) {
-  const side = document.getElementById('side-panel');
+  /* 只替换面板模块，保留画布节点不销毁 GeoGebra 实例 */
+  document.querySelectorAll('#layout .panel.mod-card').forEach(el => el.remove());
+  const layout = document.getElementById('layout');
   const parts = [];
 
   /* ① 题目文本（OCR）+ 原题图片（默认收起，按钮展开/收起） */
@@ -400,46 +446,54 @@ function renderSidePanel(p) {
         '<div class="orig-wrap" id="orig-wrap"><img class="orig-img" alt="原题图片" src="data:' +
         p.image.mime + ';base64,' + p.image.data + '"></div>';
     }
-    parts.push(panelShell('📄', '题目', body, false));
+    parts.push(panelShell('📄', '题目', body, false, 'problem'));
   }
 
   /* ② 苏格拉底提问 */
   if (p.socratic && p.socratic.length) {
-    parts.push(panelShell('💡', '想一想 · 引导式提问', '<div id="socratic-slot"></div>', false));
+    parts.push(panelShell('💡', '想一想 · 引导式提问', '<div id="socratic-slot"></div>', false, 'socratic'));
   }
 
   /* ③ 难度评分 */
   if (p.difficulty) {
     const d = p.difficulty; let total = 0; let rows = '';
     [['knowledge', '知识点难度'], ['comprehension', '理解难度'], ['synthesis', '综合运用']].forEach(([k, label]) => {
-      const item = d[k]; if (!item) return;
-      const s = Math.max(1, Math.min(5, parseInt(item.stars, 10) || 1));
+      const item = d[k]; if (item == null) return;
+      /* 兼容两种写法：对象 {"stars":n,"reason":"…"} 或直接写数字 */
+      const s = Math.max(1, Math.min(5, Math.round(typeof item === 'number'
+        ? item : (parseFloat(item.stars) || 1))));
       total += s;
+      const reason = typeof item === 'object' ? item.reason : '';
       rows += '<div class="diff-row"><div>' +
         '<span class="diff-label">' + label + '</span>' +
         '<span class="stars">' + starsHtml(s) + '</span>' +
-        (item.reason ? '<div class="diff-reason">' + esc(item.reason) + '</div>' : '') +
+        (reason ? '<div class="diff-reason">' + esc(reason) + '</div>' : '') +
         '</div></div>';
     });
     /* 综合难度 = 三维度平均，四舍五入到半星，最高 5 星 */
     const avg = Math.min(5, Math.round((total / 3) * 2) / 2);
     rows += '<div class="diff-total">综合难度 ' + starsFracHtml(avg) +
       ' <b>' + avg.toFixed(1) + '</b> / 5 星</div>';
-    parts.push(panelShell('⭐', '难度评分', rows, false));
+    parts.push(panelShell('⭐', '难度评分', rows, false, 'difficulty'));
   }
 
   /* ④ 新课标考察点 */
   if (p.curriculum && p.curriculum.length) {
     const items = p.curriculum.map(c => '<li>' + nl2br(c) + '</li>').join('');
-    parts.push(panelShell('🎓', '新课标考察点', '<ul class="curr-list">' + items + '</ul>', false));
+    parts.push(panelShell('🎓', '新课标考察点', '<ul class="curr-list">' + items + '</ul>', false, 'curriculum'));
   }
 
   /* ⑤ 答案（默认隐藏） */
   if (p.answer) {
-    parts.push(panelShell('✅', '答案', '<div id="answer-slot"></div>', false));
+    parts.push(panelShell('✅', '答案', '<div id="answer-slot"></div>', false, 'answer'));
   }
 
-  side.innerHTML = parts.join('');
+  parts.forEach(html => {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html.trim();
+    layout.appendChild(tpl.content.firstElementChild);
+  });
+  applySavedLayout();
 
   /* 原题展开/收起 */
   const origBtn = document.getElementById('orig-toggle');
@@ -509,6 +563,139 @@ function initSocratic(p) {
   renderStep();
 }
 
+/* ═══════════ 模块拖拽重排（吸附 12 列网格 + 本地记忆） ═══════════ */
+const LAYOUT_KEY = 'mptg-module-layout-v1';
+const DEFAULT_ORDER = ['canvas', 'problem', 'socratic', 'difficulty', 'curriculum', 'answer'];
+const DEFAULT_SPANS = { canvas: 8, problem: 4, socratic: 4, difficulty: 4, curriculum: 4, answer: 12 };
+const SPAN_CHOICES = [3, 4, 6, 8, 9, 12];
+let layoutMap = loadLayoutMap();
+
+function loadLayoutMap() {
+  const def = {};
+  DEFAULT_ORDER.forEach((id, i) => def[id] = { span: DEFAULT_SPANS[id], rank: i });
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
+    if (Array.isArray(saved)) {
+      const valid = saved.filter(x => x && DEFAULT_ORDER.includes(x.id));
+      if (valid.length) {
+        valid.forEach((x, i) => def[x.id] = { span: DEFAULT_SPANS[x.id] && x.span ? x.span : DEFAULT_SPANS[x.id], rank: i });
+      }
+    }
+  } catch (e) {}
+  return def;
+}
+function saveLayoutMap() {
+  const cards = Array.from(document.querySelectorAll('#layout .mod-card'));
+  cards.forEach((c, i) => {
+    const id = c.dataset.modId;
+    const span = parseInt(c.dataset.userSpan || DEFAULT_SPANS[id], 10);
+    layoutMap[id] = { span, rank: i };
+  });
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(cards.map(c => ({ id: c.dataset.modId, span: layoutMap[c.dataset.modId].span })))); } catch (e) {}
+}
+function applySavedLayout() {
+  const layout = document.getElementById('layout');
+  const cards = Array.from(layout.querySelectorAll('.mod-card'));
+  cards.sort((a, b) => {
+    const ra = (layoutMap[a.dataset.modId] || { rank: 99 }).rank;
+    const rb = (layoutMap[b.dataset.modId] || { rank: 99 }).rank;
+    return ra - rb;
+  });
+  cards.forEach(c => {
+    const st = layoutMap[c.dataset.modId] || { span: DEFAULT_SPANS[c.dataset.modId] };
+    c.dataset.userSpan = st.span;
+    c.style.setProperty('--span', st.span);
+    layout.appendChild(c);
+  });
+}
+document.getElementById('layout-reset').addEventListener('click', () => {
+  try { localStorage.removeItem(LAYOUT_KEY); } catch (e) {}
+  layoutMap = loadLayoutMap();
+  applySavedLayout();
+  scheduleFitCanvas();
+});
+
+/* 宽度循环切换按钮（事件委托） */
+document.getElementById('layout').addEventListener('click', e => {
+  const b = e.target.closest('.span-btn');
+  if (!b) return;
+  const card = document.getElementById(b.dataset.spanFor === 'canvas' ? 'mod-canvas' : '') ||
+    document.querySelector('#layout [data-mod-id="' + b.dataset.spanFor + '"]');
+  if (!card) return;
+  const cur = parseInt(card.dataset.userSpan || DEFAULT_SPANS[card.dataset.modId] || 4, 10);
+  const next = SPAN_CHOICES[(SPAN_CHOICES.indexOf(cur) + 1) % SPAN_CHOICES.length];
+  card.dataset.userSpan = next;
+  card.style.setProperty('--span', next);
+  saveLayoutMap();
+  scheduleFitCanvas();
+});
+
+/* 指针拖拽：手柄按下 → 实时按指针位置重排 DOM（CSS Grid 自动吸附到格子） */
+(function initDragReorder() {
+  const layout = document.getElementById('layout');
+  let drag = null;
+  layout.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.drag-handle');
+    if (!h || e.button !== 0) return;
+    const card = h.closest('.mod-card');
+    if (!card) return;
+    e.preventDefault();
+    drag = { card, x0: e.clientX, y0: e.clientY, active: false, handle: h, pid: e.pointerId };
+    try { h.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  layout.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!drag.active) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      drag.active = true;
+      drag.card.classList.add('dragging');
+      document.body.classList.add('is-dragging');
+    }
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const target = under ? under.closest('#layout .mod-card') : null;
+    if (!target || target === drag.card) return;
+    const r = target.getBoundingClientRect();
+    const cy = r.top + r.height / 2;
+    const before = (e.clientY < cy - r.height * 0.18) ||
+      (Math.abs(e.clientY - cy) <= r.height * 0.18 && e.clientX < r.left + r.width / 2);
+    if (before) {
+      if (drag.card.nextSibling !== target) layout.insertBefore(drag.card, target);
+    } else {
+      if (target.nextSibling !== drag.card) layout.insertBefore(drag.card, target.nextSibling);
+    }
+  });
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.pid)) return;
+    if (drag.active) {
+      drag.card.classList.remove('dragging');
+      document.body.classList.remove('is-dragging');
+      saveLayoutMap();
+      scheduleFitCanvas();
+    }
+    try { drag.handle.releasePointerCapture(drag.pid); } catch (err) {}
+    drag = null;
+  }
+  layout.addEventListener('pointerup', endDrag);
+  layout.addEventListener('pointercancel', endDrag);
+})();
+
+/* 画布随模块宽度变化调整尺寸：优先 setSize 保持已拖动的点不丢失 */
+let fitTimer = null;
+function fitCanvas() {
+  const box = document.getElementById('ggb-container');
+  const g = window.ggbApplet;
+  if (!box || !g || typeof g.setSize !== 'function') return;
+  const w = box.clientWidth || 640;
+  if (w < 100) return;
+  const minH = w < 560 ? 300 : (w < 900 ? 380 : 420);
+  const h = Math.max(minH, Math.min(720, Math.round(w * 0.62)));
+  try { g.setSize(w, h); } catch (e) {}
+}
+function scheduleFitCanvas() {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(fitCanvas, 180);
+}
+
 /* ═══════════ 渲染当前题目 ═══════════ */
 function renderProblem() {
   const p = PROBLEMS[activeIdx];
@@ -524,11 +711,18 @@ function renderProblem() {
 }
 let renderSeq = 0;
 
-/* 窗口尺寸变化时按新宽度重建当前题目的画布（去抖） */
+/* 窗口尺寸变化时优先调整画布尺寸（保留点的拖动状态；实例未就绪才重建） */
 let resizeTimer = null;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => injectApplet(PROBLEMS[activeIdx]), 300);
+  resizeTimer = setTimeout(() => {
+    const c = document.getElementById('ggb-container');
+    if (window.ggbApplet && c && c.querySelector('applet,canvas,.ggbapplet_wrapper')) {
+      fitCanvas();
+    } else {
+      injectApplet(PROBLEMS[activeIdx]);
+    }
+  }, 250);
 });
 
 renderTabs();

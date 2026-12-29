@@ -17,6 +17,7 @@ GeoGebra 文件静态校验工具
           若它是题目给定的基形顶点，请加 <fixed val="true"/>。
   [WARN]  前向引用: 输入引用了后面才定义的标签。
   [INFO]  动点清单与固定点清单，供人工核对是否符合题目意图。
+  [WARN]  五色线型规范不符: 实线须黑(原题)/蓝(补全)，虚线须绿(辅助,0,150,0)/黄(轨迹,230,170,0)type=1，动点须红(220,20,20)，禁止省略 objColor。
 
 用法:
     python validate_ggb.py file.ggb
@@ -81,9 +82,12 @@ def main():
     defined = set()          # 已定义标签（按文档顺序）
     all_labels = set()       # 全文档出现过的输出/元素标签（用于区分"未定义"与"前向引用"）
     movers = []              # 路径约束动点
+    mover_set = set()        # movers 集合（供颜色检查用）
     sliders = []             # 滑块
     fixed_free_points = []   # 固定的自由点
     free_points = []         # 未固定的自由点
+    style_issues = []        # 五色线型规范问题
+    seg_endpoints = {}       # label -> [输入端点标签]（判断试误连线）
 
     # 先收集全文档标签
     for node in construction.iter():
@@ -135,6 +139,7 @@ def main():
                                      % (outputs[0] if outputs else '?', second))
                 elif outputs:
                     movers.append(outputs[0])
+                    mover_set.add(outputs[0])
 
             # Intersect 单输出检查
             if name == 'Intersect' and len(outputs) < 2:
@@ -142,6 +147,9 @@ def main():
                     'Intersect(%s) 只声明了 1 个输出 %s：若产生多个交点，GeoGebra 会自动改名'
                     '（如 F_1/F_2）导致后续引用失效。请显式声明全部输出，或改用 Dilate 等确定性构造'
                     % (', '.join(inputs), outputs))
+
+            if name in ('Segment', 'Line', 'Ray') and len(inputs) >= 2 and outputs:
+                seg_endpoints[outputs[0]] = [i for i in inputs[:2] if not is_literal(i)]
 
             for o in outputs:
                 if o in defined:
@@ -169,6 +177,39 @@ def main():
             if etype == 'numeric' and node.find('slider') is not None:
                 sliders.append(label)
 
+            # ── 五色线型规范检查（只查可见对象；隐藏辅助路径不查） ──
+            show = node.find('show')
+            if show is not None and show.get('object') == 'false':
+                continue
+            col = node.find('objColor')
+            ls = node.find('lineStyle')
+            rgb = (int(col.get('r', -1)), int(col.get('g', -1)), int(col.get('b', -1))) if col is not None else None
+            ltype = ls.get('type', '0') if ls is not None else None
+
+            if etype in ('segment', 'line', 'ray', 'vector'):
+                if rgb is None or ltype is None:
+                    style_issues.append('%s(缺 objColor 或 lineStyle，禁止用默认色)' % label)
+                elif ltype == '0' and rgb not in ((0, 0, 0), (0, 0, 255)):
+                    if not (rgb == (220, 20, 20) and any(ep in mover_set for ep in seg_endpoints.get(label, []))):
+                        style_issues.append('%s(实线须原题黑(0,0,0)或补全蓝(0,0,255)；仅连接动点的试误连线可用红(220,20,20)，当前%r)' % (label, rgb))
+                elif ltype != '0':
+                    if rgb not in ((0, 150, 0), (230, 170, 0)):
+                        style_issues.append('%s(虚线须辅助绿(0,150,0)或轨迹黄(230,170,0)，当前%r)' % (label, rgb))
+                    elif ltype != '1':
+                        style_issues.append('%s(虚线建议统一长虚线 type="1")' % label)
+            elif etype in ('conic', 'conicPart'):
+                if rgb is None or ltype is None:
+                    style_issues.append('%s(圆/圆锥曲线缺 objColor 或 lineStyle)' % label)
+                elif not ((ltype == '0' and rgb == (0, 0, 0)) or (ltype != '0' and rgb == (230, 170, 0))):
+                    style_issues.append('%s(圆须原题黑实线或轨迹黄虚线，当前%r/type=%s)' % (label, rgb, ltype))
+            elif etype == 'point':
+                if rgb is None:
+                    style_issues.append('%s(点缺 objColor)' % label)
+                elif label in mover_set and rgb != (220, 20, 20):
+                    style_issues.append('%s(动点必须为红色(220,20,20)，当前%r)' % (label, rgb))
+                elif label not in mover_set and rgb not in ((0, 0, 0), (0, 150, 0), (0, 0, 255), (220, 20, 20)):
+                    style_issues.append('%s(点颜色须黑/绿/蓝/红规范色，当前%r)' % (label, rgb))
+
     # 动点交叉核对：Point(path) 的 path 必须是有界路径
     print('===== 校验结果: %s =====' % path)
     if movers:
@@ -183,6 +224,10 @@ def main():
         infos.append('已固定的基点: %s' % ', '.join(fixed_free_points))
     if not movers and not sliders:
         warnings.append('全文没有可拖动动点也没有滑块——若题目是动态探究题，这通常意味着建模有误')
+    if style_issues:
+        warnings.append(
+            '五色线型规范（原题黑实线/补全蓝实线/辅助绿虚线(0,150,0)/轨迹黄虚线(230,170,0)/动点滑块红(220,20,20)）不符合：\n      '
+            + '\n      '.join(style_issues))
 
     for m in infos:
         print('[INFO] %s' % m)

@@ -91,23 +91,55 @@ button { font-family: inherit; cursor: pointer; }
 }
 [data-theme="dark"] .tab-btn.active { color: var(--accent-text); }
 
-/* ── 主布局 ───────────────────────────── */
+/* ── 主布局：12 列栅格（模块可拖拽换位，自动吸到网格） ── */
 .layout {
-  display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 360px);
-  gap: 16px; padding: 14px 20px 28px; align-items: start;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: row dense; grid-auto-rows: auto;
+  gap: 16px; padding: 14px 20px 28px; align-items: stretch;
 }
-/* iPad 竖屏（768px）及以下：画布与侧栏上下排布 */
+.mod-card { grid-column: span var(--span, 4); min-width: 0; }
 @media (max-width: 1024px) {
-  .layout { grid-template-columns: minmax(0, 1fr); padding: 12px 16px 24px; gap: 14px; }
+  .layout { gap: 12px; padding: 12px 16px 24px; }
+  .layout .mod-card { --span: 6 !important; }
+  .layout #mod-canvas, .layout [data-mod-id="answer"] { --span: 12 !important; }
 }
-/* 手机竖屏 */
-@media (max-width: 480px) {
-  .layout { padding: 10px 12px 20px; gap: 12px; }
+@media (max-width: 640px) {
+  .layout { padding: 10px 12px 20px; gap: 10px; }
+  .layout .mod-card { --span: 12 !important; }
 }
-/* 手机横屏等矮屏：压缩纵向占用 */
 @media (max-height: 500px) and (orientation: landscape) {
   .layout { padding: 8px 12px 16px; gap: 10px; }
 }
+
+/* 拖拽重排 */
+.drag-handle {
+  flex: 0 0 auto; cursor: grab; user-select: none; touch-action: none;
+  color: var(--text-dim); font-size: 15px; line-height: 1;
+  padding: 6px 4px; border-radius: 6px; display: inline-flex; align-items: center;
+}
+.drag-handle:hover { background: var(--accent-soft); color: var(--accent); }
+body.is-dragging, body.is-dragging * { user-select: none !important; cursor: grabbing !important; }
+.mod-card.dragging {
+  opacity: .45; outline: 2px dashed var(--accent); outline-offset: -2px;
+  transition: none;
+}
+.mod-card { transition: box-shadow .15s; }
+.span-btn {
+  flex: 0 0 auto; border: 1px solid transparent; background: none; color: var(--text-dim);
+  border-radius: 6px; font-size: 14px; padding: 3px 6px; line-height: 1;
+}
+.span-btn:hover { border-color: var(--card-border); color: var(--accent); background: var(--accent-soft); }
+.layout-reset-btn {
+  border: 1px solid var(--card-border); background: var(--bg); color: var(--text);
+  border-radius: 999px; padding: 6px 12px; font-size: 13px; flex: 0 0 auto;
+}
+.layout-reset-btn:hover { border-color: var(--accent); }
+@media (max-width: 640px) { .layout-reset-btn .reset-word { display: none; } }
+.canvas-bar {
+  display: flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border-bottom: 1px solid var(--card-border); background: var(--card);
+}
+.canvas-bar-tip { font-size: 12px; color: var(--text-dim); flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* ── GeoGebra 画布与加载遮罩 ───────────── */
 .applet-card {
@@ -152,12 +184,16 @@ button { font-family: inherit; cursor: pointer; }
   background: var(--card); border: 1px solid var(--card-border);
   border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
 }
-.panel-head {
-  width: 100%; display: flex; align-items: center; gap: 8px;
-  padding: 12px 16px; border: none; background: none;
-  color: var(--text); font-size: 14px; font-weight: 700; text-align: left;
+ .panel-head {
+  display: flex; align-items: center; gap: 4px;
+  padding: 8px 12px; color: var(--text);
 }
-.panel-head .chev { margin-left: auto; transition: transform .2s; color: var(--text-dim); }
+.panel-toggle {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+  border: none; background: none; color: var(--text);
+  font-size: 14px; font-weight: 700; text-align: left; padding: 4px 0;
+}
+.panel-head .chev { margin-left: auto; transition: transform .2s; color: var(--text-dim); font-weight: 400; }
 .panel.closed .panel-head .chev { transform: rotate(-90deg); }
 .panel-body { padding: 0 16px 14px; font-size: 14px; }
 .panel.closed .panel-body { display: none; }
@@ -244,13 +280,19 @@ button { font-family: inherit; cursor: pointer; }
 
 <header class="site-header">
   <h1 id="page-title">真题互动测试 第2组：转化与构造</h1>
+  <button class="layout-reset-btn" id="layout-reset" title="恢复默认模块排列">⟲<span class="reset-word"> 复位布局</span></button>
   <button class="theme-btn" id="theme-toggle" aria-label="切换主题">🌙 深色</button>
 </header>
 
 <nav class="tab-bar" id="tab-bar"></nav>
 
-<main class="layout">
-  <section class="applet-card">
+<main class="layout" id="layout">
+  <section class="applet-card mod-card" id="mod-canvas" data-mod-id="canvas">
+    <div class="canvas-bar">
+      <span class="drag-handle" title="按住拖动图区换位（自动吸到网格）">⠿</span>
+      <span class="canvas-bar-tip">图形演示 · 拖动 ⠿ 可与解答/提示并排对照</span>
+      <button class="span-btn" data-span-for="canvas" title="切换图区宽度">⇄</button>
+    </div>
     <div class="applet-box" id="ggb-container"></div>
     <div class="loading-overlay" id="loading-overlay">
       <div class="spinner" id="spinner"></div>
@@ -262,14 +304,13 @@ button { font-family: inherit; cursor: pointer; }
     </div>
   </section>
 
-  <aside class="side-panel" id="side-panel"></aside>
 </main>
 
 <footer class="footer">由 math-photo-to-geogebra 生成 · GeoGebra 引擎 © International GeoGebra Institute</footer>
 
 <script>
 /* ═══════════ 数据（由打包脚本注入） ═══════════ */
-const PROBLEMS = [{"tab_title": "第1题 北师大附中·23", "title": "造桥选址：平移转化求最短路径", "problem_text": "如图1，公园里有一条河，河岸线可看成两条平行的直线l₁，l₂，河的宽度为30m，景点A和景点B分别位于河的两岸（正方形网格中小正方形的边长为10m，直线l₁，l₂都在网格线上，点A，B都在网格线的交点上）．现要在河上造一座桥MN连通河的两岸，其中点M，N分别在直线l₁，l₂上．（1）小明将桥MN设计为一条线段，MN与直线l₁垂直，且使从景点A经桥MN走到景点B的路径最短．他将点A沿与l₁垂直的方向平移河的宽度得到点A′，从而把问题转化为在l₂上确定点N，使A′N+NB最小．请画出小明设计的桥MN；（2）桥MN设计成由五条10m长线段组成的Ⅰ型、Ⅱ型折线桥（相邻线段互相垂直，端点处与河岸垂直），比较知采用______型桥形最短路径更短；（3）以l₂为x轴、过A垂直l₂的直线为y轴建立坐标系，A(0,50)，另一景点C(t,-10)．若无论采用Ⅰ型或Ⅱ型桥形，从A经桥MN走到C的最短路径长度相等，则t=______．（2026 北师大附中初二期末）", "difficulty": {"knowledge": {"stars": 4, "reason": "平移转化、平行四边形性质、两点间线段最短、垂直平分线"}, "comprehension": {"stars": 4, "reason": "「平移河宽」的建模思想不易想到，Ⅰ/Ⅱ型桥形需要看图理解"}, "synthesis": {"stars": 4, "reason": "三问层层递进，第(3)问要把「最短路径相等」翻译为垂直平分线条件"}}, "answer": "（1）将 A 向下平移 30m 得 A′(0,20)，连接 A′B 交 l₂ 于 N，过 N 作 l₁ 的垂线段交 l₁ 于 M，MN 即为所求。\n理由：AM 与 A′N 平行且等长（AMNA′是平行四边形），路径 = AM+MN+NB = A′N+NB+30 ≥ A′B+30，当 N 在 A′B 上时取等。\n（2）两种桥形从 M 到 N 的距离都相等；Ⅰ型 AM+BN=A′B，Ⅱ型 AM+BN=A″B<A′B，故采用Ⅱ型桥形最短路径更短。\n（3）由（2）类比：Ⅰ型最短 = A′C+固定值，Ⅱ型最短 = A″C+固定值。相等 ⟺ A′C=A″C ⟺ C 在 A′A″ 的垂直平分线上。A′(0,20)、A″(20,20)，A′A″ 的垂直平分线为直线 x=10，故 t=10。", "socratic": [{"question": "桥 MN 的长度固定等于河宽 30m。要让「A→M→N→B」最短，其实只需让哪两段之和最小？", "hint": "AM+MN+NB 中，哪一段的长度不随 N 改变？"}, {"question": "AM 和 NB 分别贴在河的两岸，无法直接合成一条线。把 A 沿垂直河岸方向平移河宽到 A′ 后，AM 变成了哪条线段？为什么？", "hint": "AM 与 A′N：平行四边形 AMNA′ 的对边。"}, {"question": "现在路径长 = A′N+NB+30。观察 A′、B 两点与直线 l₂ 的位置，N 在 l₂ 上取在哪里时 A′N+NB 最小？", "hint": "两点之间线段最短——连接 A′B，看它与 l₂ 的交点。"}, {"question": "第(3)问中「两种桥形最短路径相等」，能转化为 A′、A″ 与 C 之间的什么几何条件？", "hint": "两种桥形都含相同的固定段，只需比较 A′C 与 A″C；到两点距离相等的点在哪里？"}], "curriculum": ["平移的性质与应用（2022 版课标·图形的变化）", "最短路径问题的平移转化思想", "模型观念：将军饮马类问题的变式迁移"], "ggbBase64": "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"}, {"tab_title": "第2题 朝阳·25", "title": "直径所对圆周角上的动点与对称构造", "problem_text": "在△ABC中，AB=AC，0°<∠BAC<60°．D是一个动点，且AD⊥BD，过点A在Rt△ABD的外侧作射线AE，使∠DAE=½∠BAC，点D关于直线AE的对称点为F．（1）如图1，当点D在△ABC的AC边上时，连接AF，FC，直接写出∠AFC的度数；（2）如图2，当点D在△ABC的外部，且在∠ABC的内部时，连接AF，FC，射线FD交BC于点M．①依题意补全图2；②用等式表示BM与BC的数量关系，并证明．（2026 朝阳初二期末）", "difficulty": {"knowledge": {"stars": 5, "reason": "直径所对圆周角（轨迹识别）、轴对称性质、SAS 全等、AAS 全等"}, "comprehension": {"stars": 5, "reason": "「AD⊥BD 的动点」要读懂为圆弧轨迹，AE 的作法描述抽象"}, "synthesis": {"stars": 5, "reason": "对称转化→全等→等角代换→再全等，是北京 28 题级别的长链条证明"}}, "answer": "（1）∠AFC = 90°。\n（2）② BM = ½BC。\n证明：过点 C 作 CG∥BD，交 FM 的延长线于点 G。\n∵点 D 关于直线 AE 的对称点为 F，\n∴AD=AF，∠FAE=∠DAE=½∠BAC，∴∠DAF=∠BAC。\n∴∠DAF+∠DAC=∠BAC+∠DAC，即 ∠CAF=∠BAD。\n∵AC=AB，∴△CAF≌△BAD（SAS），∴CF=BD，∠AFC=∠ADB。\n∵AD⊥BD，∴∠ADB=∠AFC=90°，\n∴∠BDM+∠ADF = ∠DFC+∠AFD = 90°。\n∵AD=AF，∴∠ADF=∠AFD，∴∠BDM=∠DFC。\n∵CG∥BD，∴∠BDM=∠G，∴∠DFC=∠G，∴CF=CG，故 BD=CG。\n又∵∠BMD=∠CMG（对顶角），∴△BMD≌△CMG（AAS）。\n∴BM=CM，即 BM=½BC。", "socratic": [{"question": "「D 是动点，且 AD⊥BD」——拖动图中蓝色的点 D，它始终在哪条曲线上？为什么一定是这条曲线？", "hint": "∠ADB=90° 恒成立：直径所对的圆周角是直角，反之亦然。"}, {"question": "由对称知 AD=AF、∠DAF=2∠DAE=∠BAC。结合 AB=AC，你能找到哪两个三角形全等？", "hint": "∠CAF = ∠CAE+∠EAF，而 ∠BAD = ∠BAC+∠CAD？对照图形，用 ∠DAF=∠BAC 推出 ∠CAF=∠BAD，再用 SAS。"}, {"question": "由全等得 CF=BD、∠AFC=∠ADB=90°。要证 BM=½BC，即证 M 是 BC 中点——过 C 作 CG∥BD 交 FM 延长线于 G，想想这条辅助线能造出哪对全等三角形？", "hint": "目标是 △BMD 与 △CMG：已有一对对顶角，还缺一组边和一组角。"}, {"question": "缺的那组边是 BD=CG。已有 CF=BD，所以只要证 CF=CG——在△CFG 中，怎么证 ∠DFC=∠G？", "hint": "CG∥BD 给出 ∠G=∠BDM；而 ∠BDM+∠ADF=90°=∠DFC+∠AFD，又 AD=AF 给出 ∠ADF=∠AFD。"}, {"question": "证出 CF=CG=BD 之后，△BMD≌△CMG 用的是哪个判定？BM 与 BC 的关系就出来了。", "hint": "∠BDM=∠G、∠BMD=∠CMG、BD=CG——AAS。"}], "curriculum": ["等腰（等边）三角形的性质与判定（2022 版课标·图形的性质）", "轴对称变换：对称点与角的转化", "分类讨论思想（点 D 在形内、形外两种情形）"], "ggbBase64": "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"}, {"tab_title": "第3题 丰台·26", "title": "等腰直角三角形中的对称点与线段和关系", "problem_text": "如图，在△ABC中，∠ACB=90°，AC=BC，点D是AC延长线上一点，连接BD，过点A作AE⊥BD于点E，连接CE．（1）求证：∠CAE=∠EBC；（2）作点C关于直线BD的对称点G，连接CG，EG．①依题意补全图形；②用等式表示线段AE，BE，CG之间的数量关系，并证明．（2026 丰台初二期末）", "difficulty": {"knowledge": {"stars": 4, "reason": "余角关系、轴对称性质、ASA/SAS 全等、等腰直角三角形"}, "comprehension": {"stars": 4, "reason": "「AE、BE、CG 的数量关系」需要先从动态演示中猜想再证明"}, "synthesis": {"stars": 5, "reason": "辅助线（过C作CF⊥CE）+ 两次全等的转化链，达到压轴题综合度"}}, "answer": "（1）∵∠ACB=90°，∴在△BCD 中 ∠CDE+∠EBC=90°。\n∵AE⊥BD，∴在 Rt△ADE 中 ∠CDE+∠CAE=90°（∠ADE=∠CDE，∠DAE=∠CAE）。\n∴∠CAE=∠EBC。\n（2）② AE = BE + CG。\n证明：过点 C 作 CF⊥CE 交 AE 于点 F。\n∵∠ACB=90°，∴∠ACF=∠BCE（同角的余角）。由（1）∠CAE=∠EBC，又 CA=CB，\n∴△CAF≌△CBE（ASA），∴CF=CE，AF=BE，∠CFA=∠CEB。\n∴△CFE 为等腰直角三角形，∠CFE=45°，∴∠CFA=∠CEB=135°，故 ∠CED=45°。\n由对称：∠GED=∠CED=45°，EG=EC，∴∠CEG=90°=∠ECF，又 CF=CE=EG，\n∴△CEG≌△ECF（SAS），∴EF=CG。\n∵AE = AF+FE，∴AE = BE+CG。\n（注：该关系在垂足 E 落在线段 BD 上的常规构型下成立；本课件中 D 的活动范围已限定在该构型内。）", "socratic": [{"question": "先猜想再证明：拖动点 D，观察红色文本里 AE 与 BE+CG 两个值——你猜它们之间是什么关系？", "hint": "两个数值在任意位置都相等吗？"}, {"question": "要证 AE=BE+CG，自然想在 AE 上截出一段等于 BE。辅助线怎么作？过 C 作 CF⊥CE 交 AE 于 F——先证哪两个三角形全等，能把 AF 转化成 BE？", "hint": "△CAF 与 △CBE：CA=CB，∠CAE=∠CBE（第(1)问），还差一组角——∠ACF 与 ∠BCE 都是 ∠FCB 的余角吗？"}, {"question": "由全等得 CF=CE，所以 △CFE 是什么特殊三角形？∠CEB 是多少度？", "hint": "等腰直角三角形，∠CFE=45°，∠CFA=180°−45°。"}, {"question": "还剩 EF=CG 要证。G 是 C 关于 BD 的对称点，对称能给出 ∠GED 与 ∠CED、EG 与 EC 的什么关系？", "hint": "∠GED=∠CED=45°，所以 ∠CEG=90°；EG=EC=CF。"}, {"question": "最后 △CEG 与 △ECF 全等用哪个判定？结论如何拼出 AE=BE+CG？", "hint": "EG=CF，∠CEG=∠ECF=90°，CE 公共——SAS；AE=AF+FE。"}], "curriculum": ["轴对称的性质、等腰直角三角形的性质", "线段数量关系的证明与转化（推理能力）", "补全图形的作图能力（几何直观）"], "ggbBase64": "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"}];
+const PROBLEMS = [{"tab_title": "第1题 北师大附中·23", "title": "造桥选址：平移转化求最短路径", "problem_text": "如图1，公园里有一条河，河岸线可看成两条平行的直线l₁，l₂，河的宽度为30m，景点A和景点B分别位于河的两岸（正方形网格中小正方形的边长为10m，直线l₁，l₂都在网格线上，点A，B都在网格线的交点上）．现要在河上造一座桥MN连通河的两岸，其中点M，N分别在直线l₁，l₂上．（1）小明将桥MN设计为一条线段，MN与直线l₁垂直，且使从景点A经桥MN走到景点B的路径最短．他将点A沿与l₁垂直的方向平移河的宽度得到点A′，从而把问题转化为在l₂上确定点N，使A′N+NB最小．请画出小明设计的桥MN；（2）桥MN设计成由五条10m长线段组成的Ⅰ型、Ⅱ型折线桥（相邻线段互相垂直，端点处与河岸垂直），比较知采用______型桥形最短路径更短；（3）以l₂为x轴、过A垂直l₂的直线为y轴建立坐标系，A(0,50)，另一景点C(t,-10)．若无论采用Ⅰ型或Ⅱ型桥形，从A经桥MN走到C的最短路径长度相等，则t=______．（2026 北师大附中初二期末）", "difficulty": {"knowledge": {"stars": 4, "reason": "平移转化、平行四边形性质、两点间线段最短、垂直平分线"}, "comprehension": {"stars": 4, "reason": "「平移河宽」的建模思想不易想到，Ⅰ/Ⅱ型桥形需要看图理解"}, "synthesis": {"stars": 4, "reason": "三问层层递进，第(3)问要把「最短路径相等」翻译为垂直平分线条件"}}, "answer": "（1）将 A 向下平移 30m 得 A′(0,20)，连接 A′B 交 l₂ 于 N，过 N 作 l₁ 的垂线段交 l₁ 于 M，MN 即为所求。\n理由：AM 与 A′N 平行且等长（AMNA′是平行四边形），路径 = AM+MN+NB = A′N+NB+30 ≥ A′B+30，当 N 在 A′B 上时取等。\n（2）两种桥形从 M 到 N 的距离都相等；Ⅰ型 AM+BN=A′B，Ⅱ型 AM+BN=A″B<A′B，故采用Ⅱ型桥形最短路径更短。\n（3）由（2）类比：Ⅰ型最短 = A′C+固定值，Ⅱ型最短 = A″C+固定值。相等 ⟺ A′C=A″C ⟺ C 在 A′A″ 的垂直平分线上。A′(0,20)、A″(20,20)，A′A″ 的垂直平分线为直线 x=10，故 t=10。", "socratic": [{"question": "桥 MN 的长度固定等于河宽 30m。要让「A→M→N→B」最短，其实只需让哪两段之和最小？", "hint": "AM+MN+NB 中，哪一段的长度不随 N 改变？"}, {"question": "AM 和 NB 分别贴在河的两岸，无法直接合成一条线。把 A 沿垂直河岸方向平移河宽到 A′ 后，AM 变成了哪条线段？为什么？", "hint": "AM 与 A′N：平行四边形 AMNA′ 的对边。"}, {"question": "现在路径长 = A′N+NB+30。观察 A′、B 两点与直线 l₂ 的位置，N 在 l₂ 上取在哪里时 A′N+NB 最小？", "hint": "两点之间线段最短——连接 A′B，看它与 l₂ 的交点。"}, {"question": "第(3)问中「两种桥形最短路径相等」，能转化为 A′、A″ 与 C 之间的什么几何条件？", "hint": "两种桥形都含相同的固定段，只需比较 A′C 与 A″C；到两点距离相等的点在哪里？"}], "curriculum": ["平移的性质与应用（2022 版课标·图形的变化）", "最短路径问题的平移转化思想", "模型观念：将军饮马类问题的变式迁移"], "ggbBase64": "UEsDBBQAAAAIAE+NnV3mIazWbAQAAEQbAAAMAAAAZ2VvZ2VicmEueG1s5VnNbttGEL77KRY8VC1cyRRVpQIqOrB7SQFLaC03h94oaiWxJbksuVTknIwgBezE1ybob+qiQXpoUMApWqdR2pcJJfukV+hwl7JlSqLFkP4JKhje1XJ3duabb2aHq/L1rqGjDrYdjZhyJp8TMwibKmloZkvOuLSZLWWuLy+UW5i0cN1WUJPYhkJloZgTheN1wrWcmCtJoj+mWJYsqLriOJoqLC8g+JSxq+paQ1PMmxq+xcfYeAe+Vl2jjm3EukQW8gJaGpuhEmI3apsOxQbqfoZtmHENNtnk3UIJ+o6q6FgW3ofRk+64DNypYUrBIAcpXezIQlPRHSyglq01jr+ML6i3PiQ6sZEtC1KxCBODth60wdzy0hS7QGPTobarUgAGUY36Cnm7D72Dbe+XJ0ff3H118FQqDHvfHm391N97fLS14/2wNexte8+fDZ68OHz5m7f7YNjbARxd2iagAaDdzlptQkkW/kZ+EFBDoSBZGLdTxwY2KaKbFjyxiGZSAelKHeuy8El+bCab7bTJLUTqn2OVHoMQTJ6EhK1oal3cQB0FZoCBUyYwZzmoKwvZvO8kWYD/tyd8uhQoOq/q0oWqnhfTU339clAvpKL75cA+t+4qMQzFbCBTMUD3Nc3EYX0103IpUkTGfqTkGZUmVCAuHU3TQciaFNo52Gcmav6iYxwCCVHAcSCicYO5xxlIZPlHZNnHT6+61VZYL7zI37tGN3WMaFtTvzCxA6muIARqiqkCuh4Auj4HoGFXxgc0OoquLKBR0bUyv0nTI+e1LGI61LTbmMdkIVHE8ngtppFrVt98NEocDpaCXyN/1XDLf544hVlQLVRjBpwT7D2CmMtIkvzPtvdj5v+Z1k6aETY0rpGnCRdtXkzCSRKnnMQ5J8UhXTGKU8VCrgCf1MqRjc7F1iPpFVIbnYutRhLVIjdBJWLPJrfvBhbLvlVRHO9g9VMrJs87fPMRFFzE+cbyhq2Yjg6vI7NNrnKDJw0Km1xJFNaVq3eOxC4MMunbkC9eTm0gndNZCBgxOq1GUklxuyvWasKzMBCSfv05l0+mVqDSqAKNi+tHJsW2AzrPRnaEmY/ulLehMMTVcBEc8xQWryLX0yAoR7ASCR5QbSVuugvTk8s4r7cjdtl1US+cZ4Ja4aBGl4UASCVp/ctl/D9Arc6TSQGQatJEymW8oaCeNs10DWxr6qn3pTVspl5l4a5lg6b+PXJoJwSPguBHi4jxlbdhN4UKNdyNoMJbX7qEfnD41+/eP3fRSmWxUl2sriIZ8XGQH+wOvWDI4O0k3oFQINbb2dK7qFh6J5JfFPRiZsVimL/q5HgIRKRJsNHd/xwHSpOMnyf59+JW0HM4pn//gXfv18HfPx/u7A/uPEfVYW+7v/fY+/ero70X3o93Bt/90d9/5u0fDHs7w94u9+Orl1/3H/7Z/35r8OjpsPdoXn9JZ/vrBjvIkznsxpQ7gEQeY5fIraCtB+3cXgvf/J7ymm/eyQ87ywvlpdFPMcv/AVBLAQIUAxQAAAAIAE+NnV3mIazWbAQAAEQbAAAMAAAAAAAAAAAAAACAAQAAAABnZW9nZWJyYS54bWxQSwUGAAAAAAEAAQA6AAAAlgQAAAAA"}, {"tab_title": "第2题 朝阳·25", "title": "直径所对圆周角上的动点与对称构造", "problem_text": "在△ABC中，AB=AC，0°<∠BAC<60°．D是一个动点，且AD⊥BD，过点A在Rt△ABD的外侧作射线AE，使∠DAE=½∠BAC，点D关于直线AE的对称点为F．（1）如图1，当点D在△ABC的AC边上时，连接AF，FC，直接写出∠AFC的度数；（2）如图2，当点D在△ABC的外部，且在∠ABC的内部时，连接AF，FC，射线FD交BC于点M．①依题意补全图2；②用等式表示BM与BC的数量关系，并证明．（2026 朝阳初二期末）", "difficulty": {"knowledge": {"stars": 5, "reason": "直径所对圆周角（轨迹识别）、轴对称性质、SAS 全等、AAS 全等"}, "comprehension": {"stars": 5, "reason": "「AD⊥BD 的动点」要读懂为圆弧轨迹，AE 的作法描述抽象"}, "synthesis": {"stars": 5, "reason": "对称转化→全等→等角代换→再全等，是北京 28 题级别的长链条证明"}}, "answer": "（1）∠AFC = 90°。\n（2）② BM = ½BC。\n证明：过点 C 作 CG∥BD，交 FM 的延长线于点 G。\n∵点 D 关于直线 AE 的对称点为 F，\n∴AD=AF，∠FAE=∠DAE=½∠BAC，∴∠DAF=∠BAC。\n∴∠DAF+∠DAC=∠BAC+∠DAC，即 ∠CAF=∠BAD。\n∵AC=AB，∴△CAF≌△BAD（SAS），∴CF=BD，∠AFC=∠ADB。\n∵AD⊥BD，∴∠ADB=∠AFC=90°，\n∴∠BDM+∠ADF = ∠DFC+∠AFD = 90°。\n∵AD=AF，∴∠ADF=∠AFD，∴∠BDM=∠DFC。\n∵CG∥BD，∴∠BDM=∠G，∴∠DFC=∠G，∴CF=CG，故 BD=CG。\n又∵∠BMD=∠CMG（对顶角），∴△BMD≌△CMG（AAS）。\n∴BM=CM，即 BM=½BC。", "socratic": [{"question": "「D 是动点，且 AD⊥BD」——拖动图中蓝色的点 D，它始终在哪条曲线上？为什么一定是这条曲线？", "hint": "∠ADB=90° 恒成立：直径所对的圆周角是直角，反之亦然。"}, {"question": "由对称知 AD=AF、∠DAF=2∠DAE=∠BAC。结合 AB=AC，你能找到哪两个三角形全等？", "hint": "∠CAF = ∠CAE+∠EAF，而 ∠BAD = ∠BAC+∠CAD？对照图形，用 ∠DAF=∠BAC 推出 ∠CAF=∠BAD，再用 SAS。"}, {"question": "由全等得 CF=BD、∠AFC=∠ADB=90°。要证 BM=½BC，即证 M 是 BC 中点——过 C 作 CG∥BD 交 FM 延长线于 G，想想这条辅助线能造出哪对全等三角形？", "hint": "目标是 △BMD 与 △CMG：已有一对对顶角，还缺一组边和一组角。"}, {"question": "缺的那组边是 BD=CG。已有 CF=BD，所以只要证 CF=CG——在△CFG 中，怎么证 ∠DFC=∠G？", "hint": "CG∥BD 给出 ∠G=∠BDM；而 ∠BDM+∠ADF=90°=∠DFC+∠AFD，又 AD=AF 给出 ∠ADF=∠AFD。"}, {"question": "证出 CF=CG=BD 之后，△BMD≌△CMG 用的是哪个判定？BM 与 BC 的关系就出来了。", "hint": "∠BDM=∠G、∠BMD=∠CMG、BD=CG——AAS。"}], "curriculum": ["等腰（等边）三角形的性质与判定（2022 版课标·图形的性质）", "轴对称变换：对称点与角的转化", "分类讨论思想（点 D 在形内、形外两种情形）"], "ggbBase64": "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"}, {"tab_title": "第3题 丰台·26", "title": "等腰直角三角形中的对称点与线段和关系", "problem_text": "如图，在△ABC中，∠ACB=90°，AC=BC，点D是AC延长线上一点，连接BD，过点A作AE⊥BD于点E，连接CE．（1）求证：∠CAE=∠EBC；（2）作点C关于直线BD的对称点G，连接CG，EG．①依题意补全图形；②用等式表示线段AE，BE，CG之间的数量关系，并证明．（2026 丰台初二期末）", "difficulty": {"knowledge": {"stars": 4, "reason": "余角关系、轴对称性质、ASA/SAS 全等、等腰直角三角形"}, "comprehension": {"stars": 4, "reason": "「AE、BE、CG 的数量关系」需要先从动态演示中猜想再证明"}, "synthesis": {"stars": 5, "reason": "辅助线（过C作CF⊥CE）+ 两次全等的转化链，达到压轴题综合度"}}, "answer": "（1）∵∠ACB=90°，∴在△BCD 中 ∠CDE+∠EBC=90°。\n∵AE⊥BD，∴在 Rt△ADE 中 ∠CDE+∠CAE=90°（∠ADE=∠CDE，∠DAE=∠CAE）。\n∴∠CAE=∠EBC。\n（2）② AE = BE + CG。\n证明：过点 C 作 CF⊥CE 交 AE 于点 F。\n∵∠ACB=90°，∴∠ACF=∠BCE（同角的余角）。由（1）∠CAE=∠EBC，又 CA=CB，\n∴△CAF≌△CBE（ASA），∴CF=CE，AF=BE，∠CFA=∠CEB。\n∴△CFE 为等腰直角三角形，∠CFE=45°，∴∠CFA=∠CEB=135°，故 ∠CED=45°。\n由对称：∠GED=∠CED=45°，EG=EC，∴∠CEG=90°=∠ECF，又 CF=CE=EG，\n∴△CEG≌△ECF（SAS），∴EF=CG。\n∵AE = AF+FE，∴AE = BE+CG。\n（注：该关系在垂足 E 落在线段 BD 上的常规构型下成立；本课件中 D 的活动范围已限定在该构型内。）", "socratic": [{"question": "先猜想再证明：拖动点 D，观察红色文本里 AE 与 BE+CG 两个值——你猜它们之间是什么关系？", "hint": "两个数值在任意位置都相等吗？"}, {"question": "要证 AE=BE+CG，自然想在 AE 上截出一段等于 BE。辅助线怎么作？过 C 作 CF⊥CE 交 AE 于 F——先证哪两个三角形全等，能把 AF 转化成 BE？", "hint": "△CAF 与 △CBE：CA=CB，∠CAE=∠CBE（第(1)问），还差一组角——∠ACF 与 ∠BCE 都是 ∠FCB 的余角吗？"}, {"question": "由全等得 CF=CE，所以 △CFE 是什么特殊三角形？∠CEB 是多少度？", "hint": "等腰直角三角形，∠CFE=45°，∠CFA=180°−45°。"}, {"question": "还剩 EF=CG 要证。G 是 C 关于 BD 的对称点，对称能给出 ∠GED 与 ∠CED、EG 与 EC 的什么关系？", "hint": "∠GED=∠CED=45°，所以 ∠CEG=90°；EG=EC=CF。"}, {"question": "最后 △CEG 与 △ECF 全等用哪个判定？结论如何拼出 AE=BE+CG？", "hint": "EG=CF，∠CEG=∠ECF=90°，CE 公共——SAS；AE=AF+FE。"}], "curriculum": ["轴对称的性质、等腰直角三角形的性质", "线段数量关系的证明与转化（推理能力）", "补全图形的作图能力（几何直观）"], "ggbBase64": "UEsDBBQAAAAIAE+NnV0nZoFm6AQAAAMhAAAMAAAAZ2VvZ2VicmEueG1s3VlNj9tEGL7vrxj5wLbqbuJ442wQyVaOm6ZIgCqCOHBznEli8Bf2eJv0tKpaiS0IJCQ4FAlQL8ul6ooilLaL+mNImu1p/wLjsZN17Kw/YqfdsFrFY3v8zvs87/s+M/ZUrvcVGexDw5Q0tbpZyNGbAKqi1pbUbnXTQp3t8ub1vY1KF2pd2DIE0NEMRUBVis3R1Ow5qpSjc2WGtq8Jul6lRFkwTUmk9jYA/qtAS5SltiSon0vwjnONXN/Hp59YSgsagDS1KlWgQN7TQ9Q0o90cmAgqoP8FNHCPMh5k4DSLdtsUBRliF+zLnrbXCtxvQoQwJBMIfWhWqY4gm5ACXUNqz068D7S6vCZrBjCqFMOyuKN7bLlHt28lvwAZ9lk1kWGJCFMDkIRsj0bD4/EPx0zp7OTR5Mnh6YPjyS9/nR79OBoe4t/xP49HwyeTR/fHT59Pjo5f/3r/zcHvmEkL9TTsAea7t633NKRt4/9pJCjQFhC2THlxylCBKgJooOM7uiapiAKy0IJyleI8HUlns6fdAVrrSyjicGJ/4ayrc5L39cddZ6TQhBKaEGLHXNZ7Amn5HyI+NKW7EOwL2PJOsEdH6sO2c3fxuCQFTNAn9gfk924gT/Iu9Jhk1NafDDZXYktltshkRgq//qQwWIXKRWa3QEjxnMUiR9QURVDbQBUUTE4Tdu37flIkVbcQEGi7ooBQsGkLEmGhaSdTakOO9w3tDnRhXEx36CndrpHY4Qkq2vLxkSUVNtFAhgD1JPErFZomiZLjKZ01qbxDai2SVL6WAal8AiFYY1K5uKRyWZDKrSmpYdp4uyMYoahcIOGwEsn7Dr2zQ9PvEyXznK1CydyiIyDDUkTHK5EbKTPEsZGGymjAt0nsLoQbhOEHmhTkfLKEw0s4kTKMUwCMUwFMksmUDcuwYo4pMqUivUsyzHO2igyrORkWzjpOlVra9HJsrKX+zFP6EbaWkk/bocSE2g/N6HEtrLhaoaFDtS2JliwY4bDdiWwBMD92HRvl0kB3DKwW+Ycqwm/Q2NjFiKdQbdhBTH7U9VS6Vb98LwDZLX7qUdLDJSVvgfRwCShcufQUV71Ij6SUz4BS/jJRurSafywZhhZYQQYYjSFsjVQl3lhViZPPYrGLvLiijGxEZmRS+hZlZAISE2ZkBItv+bWxHpPUegak1v8npCZYzLg5G9RJP8X2vM/fTLuYwRbe+WpmisTFzYXjTgp5XurC4S4ldQX2Eqxn3LS5GUqdYPUTZ4y/Kh0b2VdlLBYXViUzrcqkH7pVS4GGJJ6/10A1Yqm2TDnAvm5gP+1tn7lxAL6B39UkEwmqCK9wW6B+1bdBFeVt7S15Wwt4W1vC24gZMjNv7dl83lt+CzQSeWtaSi38y3o23jrjON4SnsE14CLIX6gFn8F+iBC897WloQ+4OqgCp+mY5GzTzoV/Dw4AGYlveDu5vvhLzrWMteXKNp1jt0Apt3s1VGUQ9u9TKCfUGfupc+l1TWQpM9Mt2xgy09G8Wl1Iui6NE6DX3/48fvjH5MXj08M/J/eegxtnJ99wPBi//PvNT68mL16Nhg/PTg7PTr47Pbo3fvobwPEbDb/HcbuGo2ZvCj94Nnn20rEVK2gMGx21W2SmTBe2Wws+sqaKW4F2JwjaiRw5xo4dExY7G975rvzeRiU/3Uff+w9QSwECFAMUAAAACABPjZ1dJ2aBZugEAAADIQAADAAAAAAAAAAAAAAAgAEAAAAAZ2VvZ2VicmEueG1sUEsFBgAAAAABAAEAOgAAABIFAAAAAA=="}];
 
 /* ═══════════ 主题切换 ═══════════ */
 (function initTheme() {
@@ -378,17 +419,22 @@ function injectApplet(problem) {
   });
 }
 
-/* ═══════════ 侧栏渲染 ═══════════ */
-function panelShell(icon, title, bodyHtml, closed) {
-  return '<section class="panel' + (closed ? ' closed' : '') + '">' +
-    '<button class="panel-head" onclick="this.parentNode.classList.toggle(\'closed\')">' +
+/* ═══════════ 模块面板渲染（全部可直接放进主栅格拖拽） ═══════════ */
+function panelShell(icon, title, bodyHtml, closed, modId) {
+  return '<section class="panel mod-card' + (closed ? ' closed' : '') + '" data-mod-id="' + modId + '">' +
+    '<div class="panel-head">' +
+    '<span class="drag-handle" title="按住拖动模块换位（自动吸到网格）">⠿</span>' +
+    '<button class="panel-toggle" onclick="this.closest(\'.panel\').classList.toggle(\'closed\')">' +
     '<span>' + icon + '</span><span>' + esc(title) + '</span>' +
     '<span class="chev">▾</span></button>' +
-    '<div class="panel-body">' + bodyHtml + '</div></section>';
+    '<button class="span-btn" data-span-for="' + modId + '" title="切换模块宽度（吸到网格）">⇄</button>' +
+    '</div><div class="panel-body">' + bodyHtml + '</div></section>';
 }
 
 function renderSidePanel(p) {
-  const side = document.getElementById('side-panel');
+  /* 只替换面板模块，保留画布节点不销毁 GeoGebra 实例 */
+  document.querySelectorAll('#layout .panel.mod-card').forEach(el => el.remove());
+  const layout = document.getElementById('layout');
   const parts = [];
 
   /* ① 题目文本（OCR）+ 原题图片（默认收起，按钮展开/收起） */
@@ -400,46 +446,54 @@ function renderSidePanel(p) {
         '<div class="orig-wrap" id="orig-wrap"><img class="orig-img" alt="原题图片" src="data:' +
         p.image.mime + ';base64,' + p.image.data + '"></div>';
     }
-    parts.push(panelShell('📄', '题目', body, false));
+    parts.push(panelShell('📄', '题目', body, false, 'problem'));
   }
 
   /* ② 苏格拉底提问 */
   if (p.socratic && p.socratic.length) {
-    parts.push(panelShell('💡', '想一想 · 引导式提问', '<div id="socratic-slot"></div>', false));
+    parts.push(panelShell('💡', '想一想 · 引导式提问', '<div id="socratic-slot"></div>', false, 'socratic'));
   }
 
   /* ③ 难度评分 */
   if (p.difficulty) {
     const d = p.difficulty; let total = 0; let rows = '';
     [['knowledge', '知识点难度'], ['comprehension', '理解难度'], ['synthesis', '综合运用']].forEach(([k, label]) => {
-      const item = d[k]; if (!item) return;
-      const s = Math.max(1, Math.min(5, parseInt(item.stars, 10) || 1));
+      const item = d[k]; if (item == null) return;
+      /* 兼容两种写法：对象 {"stars":n,"reason":"…"} 或直接写数字 */
+      const s = Math.max(1, Math.min(5, Math.round(typeof item === 'number'
+        ? item : (parseFloat(item.stars) || 1))));
       total += s;
+      const reason = typeof item === 'object' ? item.reason : '';
       rows += '<div class="diff-row"><div>' +
         '<span class="diff-label">' + label + '</span>' +
         '<span class="stars">' + starsHtml(s) + '</span>' +
-        (item.reason ? '<div class="diff-reason">' + esc(item.reason) + '</div>' : '') +
+        (reason ? '<div class="diff-reason">' + esc(reason) + '</div>' : '') +
         '</div></div>';
     });
     /* 综合难度 = 三维度平均，四舍五入到半星，最高 5 星 */
     const avg = Math.min(5, Math.round((total / 3) * 2) / 2);
     rows += '<div class="diff-total">综合难度 ' + starsFracHtml(avg) +
       ' <b>' + avg.toFixed(1) + '</b> / 5 星</div>';
-    parts.push(panelShell('⭐', '难度评分', rows, false));
+    parts.push(panelShell('⭐', '难度评分', rows, false, 'difficulty'));
   }
 
   /* ④ 新课标考察点 */
   if (p.curriculum && p.curriculum.length) {
     const items = p.curriculum.map(c => '<li>' + nl2br(c) + '</li>').join('');
-    parts.push(panelShell('🎓', '新课标考察点', '<ul class="curr-list">' + items + '</ul>', false));
+    parts.push(panelShell('🎓', '新课标考察点', '<ul class="curr-list">' + items + '</ul>', false, 'curriculum'));
   }
 
   /* ⑤ 答案（默认隐藏） */
   if (p.answer) {
-    parts.push(panelShell('✅', '答案', '<div id="answer-slot"></div>', false));
+    parts.push(panelShell('✅', '答案', '<div id="answer-slot"></div>', false, 'answer'));
   }
 
-  side.innerHTML = parts.join('');
+  parts.forEach(html => {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html.trim();
+    layout.appendChild(tpl.content.firstElementChild);
+  });
+  applySavedLayout();
 
   /* 原题展开/收起 */
   const origBtn = document.getElementById('orig-toggle');
@@ -509,6 +563,139 @@ function initSocratic(p) {
   renderStep();
 }
 
+/* ═══════════ 模块拖拽重排（吸附 12 列网格 + 本地记忆） ═══════════ */
+const LAYOUT_KEY = 'mptg-module-layout-v1';
+const DEFAULT_ORDER = ['canvas', 'problem', 'socratic', 'difficulty', 'curriculum', 'answer'];
+const DEFAULT_SPANS = { canvas: 8, problem: 4, socratic: 4, difficulty: 4, curriculum: 4, answer: 12 };
+const SPAN_CHOICES = [3, 4, 6, 8, 9, 12];
+let layoutMap = loadLayoutMap();
+
+function loadLayoutMap() {
+  const def = {};
+  DEFAULT_ORDER.forEach((id, i) => def[id] = { span: DEFAULT_SPANS[id], rank: i });
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
+    if (Array.isArray(saved)) {
+      const valid = saved.filter(x => x && DEFAULT_ORDER.includes(x.id));
+      if (valid.length) {
+        valid.forEach((x, i) => def[x.id] = { span: DEFAULT_SPANS[x.id] && x.span ? x.span : DEFAULT_SPANS[x.id], rank: i });
+      }
+    }
+  } catch (e) {}
+  return def;
+}
+function saveLayoutMap() {
+  const cards = Array.from(document.querySelectorAll('#layout .mod-card'));
+  cards.forEach((c, i) => {
+    const id = c.dataset.modId;
+    const span = parseInt(c.dataset.userSpan || DEFAULT_SPANS[id], 10);
+    layoutMap[id] = { span, rank: i };
+  });
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(cards.map(c => ({ id: c.dataset.modId, span: layoutMap[c.dataset.modId].span })))); } catch (e) {}
+}
+function applySavedLayout() {
+  const layout = document.getElementById('layout');
+  const cards = Array.from(layout.querySelectorAll('.mod-card'));
+  cards.sort((a, b) => {
+    const ra = (layoutMap[a.dataset.modId] || { rank: 99 }).rank;
+    const rb = (layoutMap[b.dataset.modId] || { rank: 99 }).rank;
+    return ra - rb;
+  });
+  cards.forEach(c => {
+    const st = layoutMap[c.dataset.modId] || { span: DEFAULT_SPANS[c.dataset.modId] };
+    c.dataset.userSpan = st.span;
+    c.style.setProperty('--span', st.span);
+    layout.appendChild(c);
+  });
+}
+document.getElementById('layout-reset').addEventListener('click', () => {
+  try { localStorage.removeItem(LAYOUT_KEY); } catch (e) {}
+  layoutMap = loadLayoutMap();
+  applySavedLayout();
+  scheduleFitCanvas();
+});
+
+/* 宽度循环切换按钮（事件委托） */
+document.getElementById('layout').addEventListener('click', e => {
+  const b = e.target.closest('.span-btn');
+  if (!b) return;
+  const card = document.getElementById(b.dataset.spanFor === 'canvas' ? 'mod-canvas' : '') ||
+    document.querySelector('#layout [data-mod-id="' + b.dataset.spanFor + '"]');
+  if (!card) return;
+  const cur = parseInt(card.dataset.userSpan || DEFAULT_SPANS[card.dataset.modId] || 4, 10);
+  const next = SPAN_CHOICES[(SPAN_CHOICES.indexOf(cur) + 1) % SPAN_CHOICES.length];
+  card.dataset.userSpan = next;
+  card.style.setProperty('--span', next);
+  saveLayoutMap();
+  scheduleFitCanvas();
+});
+
+/* 指针拖拽：手柄按下 → 实时按指针位置重排 DOM（CSS Grid 自动吸附到格子） */
+(function initDragReorder() {
+  const layout = document.getElementById('layout');
+  let drag = null;
+  layout.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.drag-handle');
+    if (!h || e.button !== 0) return;
+    const card = h.closest('.mod-card');
+    if (!card) return;
+    e.preventDefault();
+    drag = { card, x0: e.clientX, y0: e.clientY, active: false, handle: h, pid: e.pointerId };
+    try { h.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  layout.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!drag.active) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      drag.active = true;
+      drag.card.classList.add('dragging');
+      document.body.classList.add('is-dragging');
+    }
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const target = under ? under.closest('#layout .mod-card') : null;
+    if (!target || target === drag.card) return;
+    const r = target.getBoundingClientRect();
+    const cy = r.top + r.height / 2;
+    const before = (e.clientY < cy - r.height * 0.18) ||
+      (Math.abs(e.clientY - cy) <= r.height * 0.18 && e.clientX < r.left + r.width / 2);
+    if (before) {
+      if (drag.card.nextSibling !== target) layout.insertBefore(drag.card, target);
+    } else {
+      if (target.nextSibling !== drag.card) layout.insertBefore(drag.card, target.nextSibling);
+    }
+  });
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.pid)) return;
+    if (drag.active) {
+      drag.card.classList.remove('dragging');
+      document.body.classList.remove('is-dragging');
+      saveLayoutMap();
+      scheduleFitCanvas();
+    }
+    try { drag.handle.releasePointerCapture(drag.pid); } catch (err) {}
+    drag = null;
+  }
+  layout.addEventListener('pointerup', endDrag);
+  layout.addEventListener('pointercancel', endDrag);
+})();
+
+/* 画布随模块宽度变化调整尺寸：优先 setSize 保持已拖动的点不丢失 */
+let fitTimer = null;
+function fitCanvas() {
+  const box = document.getElementById('ggb-container');
+  const g = window.ggbApplet;
+  if (!box || !g || typeof g.setSize !== 'function') return;
+  const w = box.clientWidth || 640;
+  if (w < 100) return;
+  const minH = w < 560 ? 300 : (w < 900 ? 380 : 420);
+  const h = Math.max(minH, Math.min(720, Math.round(w * 0.62)));
+  try { g.setSize(w, h); } catch (e) {}
+}
+function scheduleFitCanvas() {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(fitCanvas, 180);
+}
+
 /* ═══════════ 渲染当前题目 ═══════════ */
 function renderProblem() {
   const p = PROBLEMS[activeIdx];
@@ -524,11 +711,18 @@ function renderProblem() {
 }
 let renderSeq = 0;
 
-/* 窗口尺寸变化时按新宽度重建当前题目的画布（去抖） */
+/* 窗口尺寸变化时优先调整画布尺寸（保留点的拖动状态；实例未就绪才重建） */
 let resizeTimer = null;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => injectApplet(PROBLEMS[activeIdx]), 300);
+  resizeTimer = setTimeout(() => {
+    const c = document.getElementById('ggb-container');
+    if (window.ggbApplet && c && c.querySelector('applet,canvas,.ggbapplet_wrapper')) {
+      fitCanvas();
+    } else {
+      injectApplet(PROBLEMS[activeIdx]);
+    }
+  }, 250);
 });
 
 renderTabs();
