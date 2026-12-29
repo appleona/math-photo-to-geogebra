@@ -122,7 +122,7 @@
         <element type="segment" label="auxAAp">
             <show object="true" label="false" />
             <objColor r="0" g="150" b="0" alpha="0" />
-            <lineStyle thickness="2" type="1" />
+            <lineStyle thickness="2" type="15" />
         </element>
         <command name="Segment">
             <input a0="B" a1="B'" />
@@ -131,7 +131,7 @@
         <element type="segment" label="auxBBp">
             <show object="true" label="false" />
             <objColor r="0" g="150" b="0" alpha="0" />
-            <lineStyle thickness="2" type="1" />
+            <lineStyle thickness="2" type="15" />
         </element>
         <command name="Text">
             <input a0="&quot;拖动红色点 A、B，观察 M 是否总在直线 l 上&quot;" />

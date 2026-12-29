@@ -78,7 +78,7 @@
         <element type="segment" label="auxBBp">
             <show object="true" label="false" />
             <objColor r="0" g="150" b="0" alpha="0" />
-            <lineStyle thickness="2" type="1" />
+            <lineStyle thickness="2" type="15" />
         </element>
         <command name="PerpendicularLine">
             <input a0="B'" a1="sideBC" />
@@ -87,7 +87,7 @@
         <element type="line" label="perpB">
             <show object="true" label="false" />
             <objColor r="0" g="150" b="0" alpha="0" />
-            <lineStyle thickness="2" type="1" />
+            <lineStyle thickness="2" type="15" />
         </element>
         <command name="Intersect">
             <input a0="perpB" a1="sideBC" />

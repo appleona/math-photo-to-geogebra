@@ -17,7 +17,7 @@ GeoGebra 文件静态校验工具
           若它是题目给定的基形顶点，请加 <fixed val="true"/>。
   [WARN]  前向引用: 输入引用了后面才定义的标签。
   [INFO]  动点清单与固定点清单，供人工核对是否符合题目意图。
-  [WARN]  五色线型规范不符: 实线须黑(原题)/蓝(补全)，虚线须绿(辅助,0,150,0)/黄(轨迹,230,170,0)type=1，动点须红(220,20,20)，禁止省略 objColor。
+  [WARN]  五色线型规范不符: 实线须黑(原题)/蓝(补全)，虚线须绿(辅助,0,150,0,type=15)/黄(轨迹,230,170,0,type=15)，动点须红(220,20,20)，禁止省略 objColor。
 
 用法:
     python validate_ggb.py file.ggb
@@ -185,6 +185,8 @@ def main():
             ls = node.find('lineStyle')
             rgb = (int(col.get('r', -1)), int(col.get('g', -1)), int(col.get('b', -1))) if col is not None else None
             ltype = ls.get('type', '0') if ls is not None else None
+            if ltype is not None and ltype not in ('0', '10', '15', '20', '30'):
+                errors.append('%s: <lineStyle type="%s"> 是非法 XML 编码，会被当实线！长虚线请写 type="15"（实线=0, 短虚线=10, 长虚线=15, 点线=20, 点划线=30）' % (label, ltype))
 
             if etype in ('segment', 'line', 'ray', 'vector'):
                 if rgb is None or ltype is None:
@@ -195,8 +197,8 @@ def main():
                 elif ltype != '0':
                     if rgb not in ((0, 150, 0), (230, 170, 0)):
                         style_issues.append('%s(虚线须辅助绿(0,150,0)或轨迹黄(230,170,0)，当前%r)' % (label, rgb))
-                    elif ltype != '1':
-                        style_issues.append('%s(虚线建议统一长虚线 type="1")' % label)
+                    elif ltype != '15':
+                        style_issues.append('%s(虚线须统一长虚线 type="15")' % label)
             elif etype in ('conic', 'conicPart'):
                 if rgb is None or ltype is None:
                     style_issues.append('%s(圆/圆锥曲线缺 objColor 或 lineStyle)' % label)

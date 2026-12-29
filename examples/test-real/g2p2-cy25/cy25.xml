@@ -69,7 +69,7 @@
         <element type="conic" label="circAB">
             <show object="true" label="false" />
             <objColor r="230" g="170" b="0" alpha="0" />
-            <lineStyle thickness="2" type="1" />
+            <lineStyle thickness="2" type="15" />
         </element>
         <element type="point" label="Pfoot">
             <show object="false" label="false" />
@@ -83,7 +83,7 @@
         <element type="conicPart" label="arcD">
             <show object="true" label="false" />
             <objColor r="230" g="170" b="0" alpha="0" />
-            <lineStyle thickness="2" type="1" />
+            <lineStyle thickness="2" type="15" />
         </element>
         <command name="Point">
             <input a0="arcD" />
@@ -182,7 +182,7 @@
         <element type="ray" label="rayFD">
             <show object="true" label="false" />
             <objColor r="0" g="150" b="0" alpha="0" />
-            <lineStyle thickness="2" type="1" />
+            <lineStyle thickness="2" type="15" />
         </element>
         <command name="Intersect">
             <input a0="rayFD" a1="sideBC" />
@@ -216,7 +216,7 @@
         <element type="segment" label="auxCG">
             <show object="true" label="false" />
             <objColor r="0" g="150" b="0" alpha="0" />
-            <lineStyle thickness="2" type="1" />
+            <lineStyle thickness="2" type="15" />
         </element>
         <element type="numeric" label="ratioMB">
             <show object="false" label="false" />

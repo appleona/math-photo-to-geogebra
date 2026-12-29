@@ -7,8 +7,8 @@
 | 目标版本 | **Class 6**（网页引擎 / 桌面版 6.x） | 互动课件走网页引擎，本身就是 Class 6 |
 | 文件头 | `format="5.0"` + `version="6.0.820.0"` | format="5.0" 是 Class 6 自己的存档格式，照常保留；version 写 6.x，与 Class 6 产出一致 |
 | 老系统用户 | Windows 7 及以下 → 直接用网页版 | 不再为 Class 5 桌面版做兼容承诺 |
-| 线型编号 | 0 实线 / 1 长虚线 / 2 短虚线 / 3 点线 / 4 点划线 | 见 SetLineStyle 官方文档 |
-| 虚线观感 | 辅助线 `type="1"` + `thickness="2"` | Class 6 用 Canvas 渲染虚线，偏细偏密，靠加粗补足（虚线间隔随线宽等比放大） |
+| XML 线型编码 | **0 实线 / 15 长虚线 / 10 短虚线 / 20 点线 / 30 点划线** | 注意：不是 SetLineStyle 的菜单参数 0~4！ |
+| 虚线观感 | 辅助线 `type="15"` + `thickness="2"` | Class 6 用 Canvas 渲染虚线，偏细偏密，靠加粗补足（虚线间隔随线宽等比放大） |
 
 ---
 
@@ -130,19 +130,24 @@
 </element>
 ```
 
-线型类型（以 GeoGebra 官方 SetLineStyle 文档为准）：
-- `type="0"`: 实线
-- `type="1"`: 长虚线（虚线 preset 中间隔最大，**辅助线用这个**）
-- `type="2"`: 短虚线
-- `type="3"`: 点线
-- `type="4"`: 点划线
+线型 `type` 编码（**XML `<lineStyle>` 内部编码**，2026-12 经 GeoGebra Class 6 实测 `getXML()` 验证）：
 
-想让虚线更显眼：没有更大的虚线 preset，靠**加粗 thickness**（虚线间隔随线宽等比放大），辅助线建议 `type="1"` + `thickness="2"`。
+| 线型 | **XML `type`（写进 XML）** | SetLineStyle 命令参数（命令行用） |
+|---|---|---|
+| 实线 | `0` | 0 |
+| 短虚线 | `10` | 2 |
+| 长虚线（间隔最大，辅助线统一用） | **`15`** | 1 |
+| 点线 | `20` | 3 |
+| 点划线 | `30` | 4 |
+
+**⚠️ 高频大坑**：`SetLineStyle(线, 1)` 里的 `1` 是**菜单参数**，写进 XML 的 `type` 必须是 **`15`**！如果把 `type="1"` 写进 XML，GeoGebra Class 6 会把它当无效编码回退成**实线**（虚线失效、辅助线和原题线混在一起）。想让虚线更明显：用 `type="15"` + `thickness="2"`（虚线间隔随线宽等比放大）。
+
+想让虚线更显眼：没有更大的虚线 preset，靠**加粗 thickness**（虚线间隔随线宽等比放大），辅助线建议 `type="15"` + `thickness="2"`。
 
 粗细建议：
 - 普通边线：`thickness="2"`
 - 所求目标：`thickness="4"`
-- 辅助线：`type="1"` + `thickness="2"`
+- 辅助线：`type="15"` + `thickness="2"`
 
 ---
 
@@ -231,7 +236,7 @@
 </command>
 <element type="line" label="perp">
     <show object="true" label="false"/>
-    <lineStyle thickness="2" type="1"/>
+    <lineStyle thickness="2" type="15"/>
 </element>
 ```
 
@@ -267,7 +272,7 @@
 <element type="line" label="bisector">
     <show object="true" label="false"/>
     <objColor r="0" g="128" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="1"/>
+    <lineStyle thickness="2" type="15"/>
 </element>
 ```
 
@@ -371,8 +376,8 @@
 |----------|-------------|------|------|
 | 原题已知图形（含所求线段、题给函数图象、固定点） | (0,0,0) 黑色 | 实线 type="0"，thickness=3（所求线段用 4） | 题目给定的边、角、坐标系函数图象、固定顶点 |
 | 要求补全的图形（补画线段/多边形/函数） | (0,0,255) 蓝色 | 实线 type="0"，thickness=3 | 题目要求补全的图形或补全的函数 |
-| 正式解答辅助线（对称轴、辅助垂线、连线） | (0,150,0) 绿色 | 长虚线 type="1"，thickness=2 | 解答/证明正式添加的辅助线；辅助构造点也用此色（pointSize=3） |
-| 其他辅助线（运动轨迹、轨迹圆弧） | (230,170,0) 琥珀黄 | 长虚线 type="1"，thickness=2 | 轨迹线、轨迹圆 |
+| 正式解答辅助线（对称轴、辅助垂线、连线） | (0,150,0) 绿色 | 长虚线 type="15"，thickness=2 | 解答/证明正式添加的辅助线；辅助构造点也用此色（pointSize=3） |
+| 其他辅助线（运动轨迹、轨迹圆弧） | (230,170,0) 琥珀黄 | 长虚线 type="15"，thickness=2 | 轨迹线、轨迹圆 |
 | 动点 / 滑块 / 试误连线 | (220,20,20) 红色 | 动点 pointSize=5；试误连线实线 thickness=2 | **动点一律红色**，不再用蓝色；滑块红滑钮 |
 
 禁：红色标所求线段（与动点混淆）、蓝色动点、紫色中点、灰色虚线。

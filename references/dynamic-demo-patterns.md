@@ -1,7 +1,7 @@
 # 动态演示标准模式库
 
 > **线型颜色（必须遵守五色规范）**：下面 XML 模板若未写出 `<objColor>`/`<lineStyle>`，生成实际图形时必须补齐：
-> 原题黑 `(0,0,0)` 实线 `type="0"` / 补全图形蓝 `(0,0,255)` 实线 / 正式辅助线绿 `(0,150,0)` 长虚线 `type="1"` `thickness="2"` / 轨迹类辅助黄 `(230,170,0)` 长虚线 / 动点与滑块红 `(220,20,20)`（动点不再用蓝色）。动点路径线（显示时）用黄色虚线。
+> 原题黑 `(0,0,0)` 实线 `type="0"` / 补全图形蓝 `(0,0,255)` 实线 / 正式辅助线绿 `(0,150,0)` 长虚线 `type="15"` `thickness="2"` / 轨迹类辅助黄 `(230,170,0)` 长虚线 / 动点与滑块红 `(220,20,20)`（动点不再用蓝色）。动点路径线（显示时）用黄色虚线。
 
 
 > 📚 **相关文档：**
@@ -237,7 +237,7 @@
 <element type="line" label="axis">
     <show object="true" label="false"/>
     <objColor r="128" g="128" b="128" alpha="0"/>
-    <lineStyle thickness="1" type="1"/>
+    <lineStyle thickness="1" type="15"/>
     <coords x="-b/(2*a)" y="0" z="0"/>
 </element>
 ```
@@ -440,7 +440,7 @@
 <element type="segment" label="radius">
     <show object="true" label="false"/>
     <objColor r="128" g="128" b="128"/>
-    <lineStyle thickness="1" type="1"/>
+    <lineStyle thickness="1" type="15"/>
 </element>
 ```
 
@@ -463,7 +463,7 @@
 <element type="line" label="axisLine">
     <show object="true" label="false"/>
     <objColor r="255" g="0" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="1"/>  <!-- 虚线 -->
+    <lineStyle thickness="2" type="15"/>  <!-- 虚线 -->
     <coords x="0" y="1" z="-3"/>  <!-- 例如 y = 3 -->
 </element>
 
@@ -490,7 +490,7 @@
 <element type="segment" label="AA_prime">
     <show object="true" label="false"/>
     <objColor r="128" g="128" b="128"/>
-    <lineStyle thickness="1" type="1"/>
+    <lineStyle thickness="1" type="15"/>
 </element>
 
 <!-- 交点（垂足） -->

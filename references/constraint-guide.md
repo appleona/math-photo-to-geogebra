@@ -184,7 +184,7 @@ Level 4: 动态约束（探究题）
 
 ## 辅助线约束建模
 
-辅助线必须用**绿色长虚线** `(0,150,0)` `type="1"` `thickness="2"`；运动轨迹/轨迹圆弧用**琥珀黄长虚线** `(230,170,0)`。禁止灰色虚线。
+辅助线必须用**绿色长虚线** `(0,150,0)` `type="15"` `thickness="2"`；运动轨迹/轨迹圆弧用**琥珀黄长虚线** `(230,170,0)`。禁止灰色虚线。
 
 ### 延长线
 
@@ -206,7 +206,7 @@ Level 4: 动态约束（探究题）
 <element type="segment" label="extAF">
     <show object="true" label="false"/>
     <objColor r="0" g="150" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="1"/>  <!-- 虚线 -->
+    <lineStyle thickness="2" type="15"/>  <!-- 虚线 -->
 </element>
 ```
 
@@ -226,7 +226,7 @@ Level 4: 动态约束（探究题）
 <element type="line" label="auxParallel">
     <show object="true" label="false"/>
     <objColor r="0" g="150" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="1"/>
+    <lineStyle thickness="2" type="15"/>
 </element>
 ```
 
@@ -242,7 +242,7 @@ Level 4: 动态约束（探究题）
 <element type="line" label="auxPerp">
     <show object="true" label="false"/>
     <objColor r="0" g="150" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="1"/>
+    <lineStyle thickness="2" type="15"/>
 </element>
 
 <!-- 垂足 -->

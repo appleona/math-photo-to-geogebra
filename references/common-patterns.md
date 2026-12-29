@@ -1,7 +1,7 @@
 # 常见几何构造模式
 
 > **线型颜色注意（v1.5.0 起执行五色规范）**：本文件示例中的颜色已按新规范归一；新生成 XML 时必须显式为每个可见对象写 `<objColor>` 与 `<lineStyle>`：
-> 原题黑 `(0,0,0)` 实线 / 补全图形蓝 `(0,0,255)` 实线 / 正式辅助线绿 `(0,150,0)` 长虚线 `type="1"` / 轨迹类辅助黄 `(230,170,0)` 长虚线 / 动点与滑块红 `(220,20,20)`。严禁蓝色动点、紫色点、灰色虚线、红色所求线段。
+> 原题黑 `(0,0,0)` 实线 / 补全图形蓝 `(0,0,255)` 实线 / 正式辅助线绿 `(0,150,0)` 长虚线 `type="15"` / 轨迹类辅助黄 `(230,170,0)` 长虚线 / 动点与滑块红 `(220,20,20)`。严禁蓝色动点、紫色点、灰色虚线、红色所求线段。
 
 
 ## 基础图形
@@ -119,7 +119,7 @@
 <element type="segment" label="extBF">
     <show object="true" label="false"/>
     <objColor r="0" g="150" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="1"/>
+    <lineStyle thickness="2" type="15"/>
 </element>
 ```
 
@@ -271,7 +271,7 @@
 </command>
 <element type="line" label="parallel">
     <show object="true" label="false"/>
-    <lineStyle thickness="2" type="1"/>  <!-- 虚线 -->
+    <lineStyle thickness="2" type="15"/>  <!-- 虚线 -->
 </element>
 ```
 
@@ -285,7 +285,7 @@
 </command>
 <element type="line" label="perp">
     <show object="true" label="false"/>
-    <lineStyle thickness="2" type="1"/>
+    <lineStyle thickness="2" type="15"/>
 </element>
 
 <!-- 垂足（垂线与AB的交点） -->
@@ -311,7 +311,7 @@
 <element type="line" label="bisector">
     <show object="true" label="false"/>
     <objColor r="0" g="150" b="0" alpha="0"/>
-    <lineStyle thickness="2" type="1"/>
+    <lineStyle thickness="2" type="15"/>
 </element>
 
 <!-- 角平分线与对边的交点 -->
@@ -596,11 +596,11 @@
     
     <!-- 连线 -->
     <command name="Segment"><input a0="A" a1="E"/><output a0="segAE"/></command>
-    <element type="segment" label="segAE"><show object="true" label="false"/><objColor r="0" g="150" b="0" alpha="0"/>    <lineStyle thickness="2" type="1"/>
+    <element type="segment" label="segAE"><show object="true" label="false"/><objColor r="0" g="150" b="0" alpha="0"/>    <lineStyle thickness="2" type="15"/>
 </element>
     
     <command name="Segment"><input a0="P" a1="E"/><output a0="segPE"/></command>
-    <element type="segment" label="segPE"><show object="true" label="false"/><objColor r="0" g="150" b="0" alpha="0"/>    <lineStyle thickness="2" type="1"/>
+    <element type="segment" label="segPE"><show object="true" label="false"/><objColor r="0" g="150" b="0" alpha="0"/>    <lineStyle thickness="2" type="15"/>
 </element>
     
     <!-- 中点（Midpoint工具） -->
@@ -689,7 +689,7 @@
     <element type="segment" label="radiusOA">
         <show object="true" label="false"/>
         <objColor r="0" g="150" b="0" alpha="0"/>
-        <lineStyle thickness="2" type="1"/>
+        <lineStyle thickness="2" type="15"/>
     </element>
     
     <command name="Segment">
@@ -699,7 +699,7 @@
     <element type="segment" label="radiusOB">
         <show object="true" label="false"/>
         <objColor r="0" g="150" b="0" alpha="0"/>
-        <lineStyle thickness="2" type="1"/>
+        <lineStyle thickness="2" type="15"/>
     </element>
     
     <!-- 所求角∠APB -->
@@ -763,7 +763,7 @@
     <element type="line" label="bisector">
         <show object="true" label="false"/>
         <objColor r="0" g="150" b="0" alpha="0"/>
-        <lineStyle thickness="2" type="1"/>
+        <lineStyle thickness="2" type="15"/>
     </element>
     
     <!-- D为角平分线与BC交点 -->
@@ -785,7 +785,7 @@
     <element type="segment" label="segAD">
         <show object="true" label="false"/>
         <objColor r="0" g="150" b="0" alpha="0"/>
-        <lineStyle thickness="2" type="1"/>
+        <lineStyle thickness="2" type="15"/>
     </element>
     
     <!-- 标注BD和DC（所求证） -->

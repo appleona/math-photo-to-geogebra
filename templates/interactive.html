@@ -314,14 +314,15 @@ const PROBLEMS = __PROBLEMS_JSON__;
 
 /* ═══════════ 主题切换 ═══════════ */
 (function initTheme() {
-  const saved = localStorage.getItem('mptg-theme');
+  let saved = null;
+  try { saved = localStorage.getItem('mptg-theme'); } catch (e) {}
   if (saved) document.documentElement.dataset.theme = saved;
   updateThemeBtn();
 })();
 document.getElementById('theme-toggle').addEventListener('click', () => {
   const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = cur;
-  localStorage.setItem('mptg-theme', cur);
+  try { localStorage.setItem('mptg-theme', cur); } catch (e) {}
   updateThemeBtn();
 });
 function updateThemeBtn() {

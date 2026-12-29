@@ -177,7 +177,7 @@
         <element type="segment" label="auxCF">
             <show object="true" label="false" />
             <objColor r="0" g="150" b="0" alpha="0" />
-            <lineStyle thickness="2" type="1" />
+            <lineStyle thickness="2" type="15" />
         </element>
         <element type="numeric" label="lenAE">
             <show object="false" label="false" />
