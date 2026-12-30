@@ -3,7 +3,7 @@
 ## Skill Information
 
 - **Name**: math-photo-to-geogebra
-- **Version**: 1.5.4
+- **Version**: 1.5.5
 - **Target**: Hermes Agent
 - **Language**: 中文 / English
 
